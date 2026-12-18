@@ -83,6 +83,11 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                     zf.extractall(installed_dir)
                 self.assertTrue(os.path.isdir(os.path.join(installed_dir, aid)))
 
+            home_dir = os.path.join(tmp, "home")
+            temp_dir = os.path.join(tmp, "temp")
+            os.makedirs(home_dir, exist_ok=True)
+            os.makedirs(temp_dir, exist_ok=True)
+
             # 3. Wire mock Kodi special:// paths to temp userdata
             def fake_translate(p):
                 if p.startswith("special://userdata"):
@@ -91,6 +96,10 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                     return userdata_dir + p[len("special://profile"):]
                 if p.startswith("special://home/backups"):
                     return backups_dir
+                if p.startswith("special://home"):
+                    return home_dir + p[len("special://home"):]
+                if p.startswith("special://temp"):
+                    return temp_dir + p[len("special://temp"):]
                 return p
 
             xbmcvfs.translatePath = fake_translate
@@ -112,8 +121,8 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                     sys.path = old_path
                     sys.argv = old_argv
 
-            # Test extracted script.whattowatch across all 7 menu actions
-            for choice in range(7):
+            # Test extracted script.whattowatch across all menu actions (including Continue & Double Feature)
+            for choice in range(10):
                 seq = iter([choice, 0, 0, 0, 0])
                 xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
                 xbmcgui.Dialog.yesnocustom = lambda self, *a, **kw: 1
@@ -132,8 +141,8 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                 )
                 exec_extracted("script.whattowatch")
 
-            # Test extracted script.quickbackup create, inspect, and restore
-            for step in (0, 2, 1):
+            # Test extracted script.quickbackup create, snapshot, missing check, inspect & restore
+            for step in (0, 1, 3, 4, 2):
                 seq = iter([step, 0])
                 xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
                 xbmcgui.Dialog.yesno = lambda self, *a, **kw: True
@@ -175,15 +184,22 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                 xbmc.executeJSONRPC = lambda payload: json.dumps({"result": {"settings": [{"id": "filecache.memorysize", "value": 64}]}})
                 exec_extracted("script.netcachetuner")
 
+            # Test extracted script.kodicleaner storage report & quick clean
+            for choice in (0, 1):
+                seq = iter([choice])
+                xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+                xbmcgui.Dialog.yesno = lambda self, *a, **kw: True
+                exec_extracted("script.kodicleaner")
+
             # Test extracted plugin.video.publicfeeds routes
-            for qs in ("", "?action=category&id=classic_cinema", "?action=custom_menu"):
+            for qs in ("", "?action=category&id=classic_cinema", "?action=watchlist", "?action=custom_menu"):
                 exec_extracted("plugin.video.publicfeeds", "default.py", ["plugin://plugin.video.publicfeeds/", "1", qs])
 
             # Test extracted plugin.video.fastbrowser routes
             for qs in ("", "?action=bookmarks", "?action=history", "?action=bookmark_add&title=Test&url=https%3A%2F%2Fexample.org"):
                 exec_extracted("plugin.video.fastbrowser", "default.py", ["plugin://plugin.video.fastbrowser/", "1", qs])
 
-            self.assertEqual(res["addon_count"], 7)
+            self.assertEqual(res["addon_count"], 8)
 
 
 if __name__ == "__main__":

@@ -65,11 +65,80 @@ def parse_memory_mb(label_value: str, fallback_mb: int = 1024) -> int:
     return max(1, int(num))
 
 
+def _compute_jitter_stats(samples: list, avg_mbps: float) -> dict:
+    if not samples:
+        return {"min_mbps": round(avg_mbps, 2), "peak_mbps": round(avg_mbps, 2), "jitter_pct": 0.0}
+    mean = sum(samples) / len(samples)
+    variance = sum((x - mean) ** 2 for x in samples) / len(samples)
+    stddev = variance ** 0.5
+    jitter_pct = (stddev / mean * 100.0) if mean > 0 else 0.0
+    return {
+        "min_mbps": round(min(samples), 2),
+        "peak_mbps": round(max(samples), 2),
+        "jitter_pct": round(jitter_pct, 1),
+    }
+
+
+def parse_kodi_sources(sources_xml_path: str) -> list:
+    """Extract configured video sources from Kodi's sources.xml."""
+    if not sources_xml_path or not os.path.isfile(sources_xml_path):
+        return []
+    try:
+        root = ET.parse(sources_xml_path).getroot()
+    except Exception:
+        return []
+    results = []
+    video_el = root.find("video")
+    if video_el is None:
+        return results
+    for src in video_el.findall("source"):
+        name_el = src.find("name")
+        path_el = src.find("path")
+        if path_el is not None and path_el.text:
+            results.append(
+                {
+                    "name": (name_el.text or path_el.text).strip() if name_el is not None else path_el.text.strip(),
+                    "path": path_el.text.strip(),
+                }
+            )
+    return results
+
+
+def get_history_path(addon_id: str = "script.netcachetuner") -> str:
+    return os.path.join(translate_path(f"special://profile/addon_data/{addon_id}/"), "history.json")
+
+
+def load_benchmark_history(path: str = None) -> list:
+    path = path or get_history_path()
+    if not os.path.isfile(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def record_benchmark(entry: dict, path: str = None, max_entries: int = 10) -> list:
+    path = path or get_history_path()
+    history = load_benchmark_history(path)
+    record = dict(entry)
+    record.setdefault("ts", time.strftime("%Y-%m-%d %H:%M"))
+    history.insert(0, record)
+    history = history[:max_entries]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2)
+    return history
+
+
 def recommend_cache_profile(
     free_ram_mb: int,
     total_ram_mb: int,
     measured_mbps: float,
     max_ram_percent: int = 20,
+    jitter_pct: float = 0.0,
 ) -> dict:
     """Compute safe Kodi cache parameters from device RAM and network throughput."""
     budget = int((max(128, free_ram_mb) * max(5, min(35, max_ram_percent))) / 100.0)
@@ -103,6 +172,10 @@ def recommend_cache_profile(
         chunksize = 65536
         tier = "Conservative (Buffer-First)"
 
+    if jitter_pct > 35.0 and readfactor > 4.0:
+        readfactor = round(max(4.0, readfactor - 0.5), 1)
+        tier += " · High-Jitter Guard"
+
     return {
         "buffermode": 1,  # Buffer all filesystems (SMB/NFS + HTTP/addons)
         "memorysize_mb": snapped_mb,
@@ -111,30 +184,43 @@ def recommend_cache_profile(
         "chunksize": chunksize,
         "tier": tier,
         "measured_mbps": round(measured_mbps, 2),
+        "jitter_pct": round(jitter_pct, 1),
         "free_ram_mb": free_ram_mb,
         "total_ram_mb": total_ram_mb,
     }
 
 
 def benchmark_http(url: str, max_seconds: int = 12, progress_cb=None) -> dict:
-    """Measure HTTP download throughput in Mbps using 64 KB chunk streaming."""
-    req = urllib.request.Request(url, headers={"User-Agent": "KodiNetCacheTuner/1.0"})
+    """Measure HTTP download throughput in Mbps + jitter using 64 KB chunk streaming."""
+    req = urllib.request.Request(url, headers={"User-Agent": "KodiNetCacheTuner/1.1"})
     t0 = time.monotonic()
     total_bytes = 0
     latency_ms = 0.0
     cancelled = False
+    samples = []
+    win_bytes = 0
+    win_start = t0
 
     with urllib.request.urlopen(req, timeout=10) as resp:
         latency_ms = (time.monotonic() - t0) * 1000.0
         dl_start = time.monotonic()
+        win_start = dl_start
         while True:
-            elapsed = time.monotonic() - dl_start
+            now = time.monotonic()
+            elapsed = now - dl_start
             if elapsed >= max_seconds:
                 break
             chunk = resp.read(65536)
             if not chunk:
                 break
-            total_bytes += len(chunk)
+            clen = len(chunk)
+            total_bytes += clen
+            win_bytes += clen
+            win_dt = time.monotonic() - win_start
+            if win_dt >= 0.25:
+                samples.append((win_bytes * 8.0) / (win_dt * 1_000_000.0))
+                win_bytes = 0
+                win_start = time.monotonic()
             if progress_cb:
                 pct = min(99, int((elapsed / max_seconds) * 100))
                 if progress_cb(pct, total_bytes, elapsed) is False:
@@ -143,20 +229,27 @@ def benchmark_http(url: str, max_seconds: int = 12, progress_cb=None) -> dict:
 
     duration = max(0.05, time.monotonic() - dl_start if total_bytes else 0.05)
     mbps = (total_bytes * 8.0) / (duration * 1_000_000.0)
+    stats = _compute_jitter_stats(samples, mbps)
     return {
         "bytes": total_bytes,
         "seconds": round(duration, 2),
         "mbps": round(mbps, 2),
         "latency_ms": round(latency_ms, 1),
+        "min_mbps": stats["min_mbps"],
+        "peak_mbps": stats["peak_mbps"],
+        "jitter_pct": stats["jitter_pct"],
         "cancelled": cancelled,
     }
 
 
 def benchmark_vfs(file_path: str, max_bytes: int = 33554432, max_seconds: int = 12, progress_cb=None) -> dict:
-    """Measure Kodi VFS (SMB/NFS/local) read throughput in Mbps via xbmcvfs.File."""
+    """Measure Kodi VFS (SMB/NFS/local) read throughput in Mbps + jitter via xbmcvfs.File."""
     t0 = time.monotonic()
     total_bytes = 0
     cancelled = False
+    samples = []
+    win_bytes = 0
+    win_start = t0
     vf = xbmcvfs.File(file_path, "r")
     try:
         while total_bytes < max_bytes:
@@ -166,7 +259,14 @@ def benchmark_vfs(file_path: str, max_bytes: int = 33554432, max_seconds: int = 
             chunk = vf.readBytes(65536) if hasattr(vf, "readBytes") else vf.read(65536)
             if not chunk:
                 break
-            total_bytes += len(chunk)
+            clen = len(chunk)
+            total_bytes += clen
+            win_bytes += clen
+            win_dt = time.monotonic() - win_start
+            if win_dt >= 0.25:
+                samples.append((win_bytes * 8.0) / (win_dt * 1_000_000.0))
+                win_bytes = 0
+                win_start = time.monotonic()
             if progress_cb:
                 pct = min(99, int(max(total_bytes / max_bytes, elapsed / max_seconds) * 100))
                 if progress_cb(pct, total_bytes, elapsed) is False:
@@ -177,10 +277,14 @@ def benchmark_vfs(file_path: str, max_bytes: int = 33554432, max_seconds: int = 
 
     duration = max(0.05, time.monotonic() - t0)
     mbps = (total_bytes * 8.0) / (duration * 1_000_000.0)
+    stats = _compute_jitter_stats(samples, mbps)
     return {
         "bytes": total_bytes,
         "seconds": round(duration, 2),
         "mbps": round(mbps, 2),
+        "min_mbps": stats["min_mbps"],
+        "peak_mbps": stats["peak_mbps"],
+        "jitter_pct": stats["jitter_pct"],
         "cancelled": cancelled,
     }
 

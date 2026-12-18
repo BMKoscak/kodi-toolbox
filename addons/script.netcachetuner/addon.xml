@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.netcachetuner" name="Network &amp; Cache Tuner" version="1.0.0" provider-name="BMKoscak">
+<addon id="script.netcachetuner" name="Network &amp; Cache Tuner" version="1.1.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -7,10 +7,13 @@
     <provides>executable</provides>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Benchmark HTTP &amp; NAS throughput and apply safe Kodi buffer cache settings</summary>
-    <description lang="en_GB">Tests real throughput to your HTTP/CDN streams and local SMB/NFS NAS shares, checks available device RAM, and recommends safe video cache settings. Applies directly via Kodi 21+ JSON-RPC settings or merges non-destructively into advancedsettings.xml for Kodi 19/20.</description>
+    <summary lang="en_GB">Benchmark HTTP &amp; NAS throughput with jitter analysis and apply safe Kodi buffer cache settings</summary>
+    <description lang="en_GB">Tests real throughput, peak/min speed, and jitter to your HTTP/CDN streams and local SMB/NFS NAS shares (including quick-picking sources from sources.xml), checks available device RAM, and applies safe video cache settings via Kodi 21+ JSON-RPC or advancedsettings.xml for Kodi 19/20.</description>
     <platform>all</platform>
     <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>1.1.0: Added throughput jitter analysis, sources.xml quick-picker for NAS tests, and speed-test history log.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

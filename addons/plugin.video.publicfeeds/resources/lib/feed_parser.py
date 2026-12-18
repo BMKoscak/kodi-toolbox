@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
 """Pure-Python parsers for Internet Archive metadata, RSS 2.0, Media RSS, Atom, and M3U."""
 
+import hashlib
 import html
 import json
+import os
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -22,10 +26,80 @@ def _is_image_media(url: str, mime: str = "") -> bool:
     return path.endswith(IMAGE_EXTS)
 
 
-def fetch_bytes(url: str, timeout: int = 15, max_bytes: int = 4 * 1024 * 1024) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read(max_bytes)
+def fetch_bytes(url: str, timeout: int = 15, max_bytes: int = 4 * 1024 * 1024, retries: int = 2) -> bytes:
+    last_err = None
+    for attempt in range(max(1, retries)):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read(max_bytes)
+        except urllib.error.HTTPError as err:
+            last_err = err
+            if err.code < 500 or attempt + 1 >= retries:
+                raise
+        except Exception as err:
+            last_err = err
+            if attempt + 1 >= retries:
+                raise
+        time.sleep(0.6)
+    raise last_err
+
+
+def fetch_cached_text(url: str, cache_dir: str, ttl_sec: int = 900, timeout: int = 20) -> str:
+    """Fetch UTF-8 text with short-lived disk cache and retry support."""
+    key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
+    os.makedirs(cache_dir, exist_ok=True)
+    cache_path = os.path.join(cache_dir, f"{key}.cache")
+    if os.path.isfile(cache_path) and (time.time() - os.path.getmtime(cache_path)) < ttl_sec:
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                return f.read()
+        except Exception:
+            pass
+    text = fetch_bytes(url, timeout=timeout).decode("utf-8", errors="replace")
+    try:
+        with open(cache_path, "w", encoding="utf-8") as f:
+            f.write(text)
+    except Exception:
+        pass
+    return text
+
+
+def parse_opml(opml_text: str) -> list:
+    """Parse OPML outline xmlUrl entries into [{'title': ..., 'url': ...}]."""
+    root = ET.fromstring(opml_text)
+    feeds = []
+    seen = set()
+    for el in root.iter():
+        if _local_name(el.tag) != "outline":
+            continue
+        url = (el.attrib.get("xmlUrl") or el.attrib.get("xmlurl") or "").strip()
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        title = (el.attrib.get("title") or el.attrib.get("text") or url).strip()
+        feeds.append({"title": title, "url": url})
+    return feeds
+
+
+def export_opml(feeds: list, title: str = "Public Feeds Export") -> str:
+    """Export custom feeds list to an OPML 2.0 XML string."""
+    opml = ET.Element("opml", version="2.0")
+    head = ET.SubElement(opml, "head")
+    ET.SubElement(head, "title").text = title
+    body = ET.SubElement(opml, "body")
+    for f in feeds:
+        ET.SubElement(
+            body,
+            "outline",
+            text=f.get("title") or f.get("url", ""),
+            title=f.get("title") or f.get("url", ""),
+            type="rss",
+            xmlUrl=f.get("url", ""),
+        )
+    if hasattr(ET, "indent"):
+        ET.indent(opml, space="  ")
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(opml, encoding="unicode") + "\n"
 
 
 def strip_html(text: str) -> str:

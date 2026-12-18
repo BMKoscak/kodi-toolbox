@@ -163,22 +163,70 @@ def _run_manage_backups() -> None:
         DIALOG.ok("Backup Error", str(exc))
 
 
+def _run_afterglow_snapshot() -> None:
+    dest_dir = _get_backup_dir()
+    userdata_dir = backup_engine.translate_path("special://userdata/")
+    pairs = backup_engine.collect_afterglow_snapshot_files(userdata_dir)
+    if not pairs:
+        DIALOG.ok("Afterglow Snapshot", "No Afterglow settings or keymaps found yet in userdata.")
+        return
+    res = backup_engine.create_backup(
+        userdata_dir=userdata_dir,
+        dest_dir=dest_dir,
+        options={"include_skin_settings": True, "include_keymaps": True},
+        max_backups=_get_max_backups(),
+        prefix="afterglow-snapshot",
+        file_pairs_override=pairs,
+    )
+    DIALOG.ok(
+        "Afterglow Snapshot Saved",
+        f"Saved {res['zip_name']} ({res['manifest']['file_count']} files)\nFolder: {dest_dir}",
+    )
+
+
+def _run_check_missing_addons() -> None:
+    dest_dir = _get_backup_dir()
+    backups = backup_engine.list_backups(dest_dir)
+    if not backups:
+        DIALOG.ok("Missing Add-ons", f"No backups found in:\n{dest_dir}")
+        return
+    labels = [os.path.basename(p.rstrip("/")) for p in backups]
+    idx = DIALOG.select("Pick Backup to Compare", labels)
+    if idx < 0:
+        return
+    backed_addons = backup_engine.read_backup_addons(backups[idx])
+    missing = backup_engine.find_missing_addons(backed_addons)
+    if not missing:
+        DIALOG.ok("All Add-ons Present", "Every add-on recorded in that backup is already installed.")
+        return
+    pick_labels = [f"{m.get('name') or m['addonid']} ({m['addonid']})" for m in missing]
+    sel = DIALOG.select(f"{len(missing)} Missing Add-ons (Select to Install)", pick_labels)
+    if sel >= 0:
+        xbmc.executebuiltin(f"InstallAddon({missing[sel]['addonid']})")
+
+
 def main() -> None:
     dest_dir = _get_backup_dir()
     menu = [
         "Create Backup Now",
-        "Restore from Backup",
+        "Afterglow Theme & Keymap Quick Snapshot",
+        "Restore from Backup (SHA-256 Verified)",
         "Inspect Saved Backups",
+        "Check Missing Add-ons from Backup",
         f"Change Settings (Folder: {dest_dir})",
     ]
     idx = DIALOG.select("Quick Settings Backup", menu)
     if idx == 0:
         _run_create_backup()
     elif idx == 1:
-        _run_restore_backup()
+        _run_afterglow_snapshot()
     elif idx == 2:
-        _run_manage_backups()
+        _run_restore_backup()
     elif idx == 3:
+        _run_manage_backups()
+    elif idx == 4:
+        _run_check_missing_addons()
+    elif idx == 5:
         ADDON.openSettings()
 
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Cleanup Rules">
+    <setting id="clean_packages" type="bool" label="Include leftover installer zips (addons/packages)" default="true"/>
+    <setting id="clean_temp" type="bool" label="Include temp cache files" default="true"/>
+    <setting id="clean_addon_caches" type="bool" label="Include addon_data cache folders" default="true"/>
+    <setting id="keep_recent_logs" type="bool" label="Preserve active kodi.log and kodi.old.log" default="true"/>
+  </category>
+</settings>

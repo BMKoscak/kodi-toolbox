@@ -129,14 +129,15 @@ def select_best_audio_stream(streams: list, rule: dict):
         if non_commentary:
             matching = non_commentary
 
-    # Prefer default track within matching language if available
-    for s in matching:
-        if s.get("isdefault"):
-            return s.get("index")
+    # Prefer higher channel count (e.g. 5.1 over 2.0), then default track within matching language
+    matching.sort(
+        key=lambda s: (int(s.get("channels", 0) or 0), 1 if s.get("isdefault") else 0),
+        reverse=True,
+    )
     return matching[0].get("index")
 
 
-def select_best_subtitle_stream(streams: list, rule: dict) -> dict:
+def select_best_subtitle_stream(streams: list, rule: dict, prefer_sdh: bool = False) -> dict:
     """Return {'enabled': bool, 'index': int|None} for a saved rule."""
     mode = (rule.get("subtitle_mode") or "").lower()
     if not mode:
@@ -164,11 +165,15 @@ def select_best_subtitle_stream(streams: list, rule: dict) -> dict:
             return {"enabled": True, "index": forced[0].get("index")}
         return {"enabled": False, "index": None}
 
-    # mode == "full": prefer non-forced, non-SDH first, then any matching track
+    # mode == "full": respect prefer_sdh, preferring non-forced first
     non_forced = [s for s in matching if not is_forced_subtitle_stream(s)]
     pool = non_forced or matching
-    non_sdh = [s for s in pool if not any(w in (s.get("name") or "").lower() for w in ("sdh", "hearing"))]
-    chosen = (non_sdh or pool)[0]
+    sdh_tracks = [s for s in pool if any(w in (s.get("name") or "").lower() for w in ("sdh", "hearing"))]
+    non_sdh = [s for s in pool if s not in sdh_tracks]
+    if prefer_sdh or rule.get("prefer_sdh"):
+        chosen = (sdh_tracks or pool)[0]
+    else:
+        chosen = (non_sdh or pool)[0]
     return {"enabled": True, "index": chosen.get("index")}
 
 

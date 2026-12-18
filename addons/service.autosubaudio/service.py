@@ -105,7 +105,10 @@ class AudioSubPlayer(xbmc.Player):
                 if cur_a != audio_idx:
                     _jsonrpc("Player.SetAudioStream", {"playerid": pid, "stream": audio_idx})
 
-            sub_choice = track_manager.select_best_subtitle_stream(props.get("subtitles", []), rule)
+            prefer_sdh = self._setting_bool("prefer_sdh", False)
+            sub_choice = track_manager.select_best_subtitle_stream(
+                props.get("subtitles", []), rule, prefer_sdh=prefer_sdh
+            )
             if sub_choice["enabled"] and sub_choice["index"] is not None:
                 _jsonrpc("Player.SetSubtitle", {"playerid": pid, "subtitle": sub_choice["index"], "enable": True})
             elif not sub_choice["enabled"]:

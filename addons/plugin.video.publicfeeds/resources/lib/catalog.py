@@ -110,6 +110,46 @@ def remove_custom_feed(index: int, path: str = None) -> list:
     return feeds
 
 
+def get_watchlist_path(addon_id: str = "plugin.video.publicfeeds") -> str:
+    base = translate_path(f"special://profile/addon_data/{addon_id}/")
+    return os.path.join(base, "watchlist.json")
+
+
+def load_watchlist(path: str = None) -> list:
+    path = path or get_watchlist_path()
+    if not os.path.isfile(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def add_to_watchlist(entry: dict, path: str = None) -> list:
+    path = path or get_watchlist_path()
+    items = [w for w in load_watchlist(path) if w.get("url") != entry.get("url")]
+    items.insert(0, entry)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+    return items
+
+
+def remove_from_watchlist(url: str, path: str = None) -> list:
+    path = path or get_watchlist_path()
+    items = [w for w in load_watchlist(path) if w.get("url") != url]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, indent=2)
+    return items
+
+
+def get_cache_dir(addon_id: str = "plugin.video.publicfeeds") -> str:
+    return os.path.join(translate_path(f"special://profile/addon_data/{addon_id}/"), "cache")
+
+
 def build_collection_query(collection: str, mediatype: str = "movies") -> str:
     """Build an Archive.org query that filters out non-playable sub-collection containers."""
     if mediatype == "movies":

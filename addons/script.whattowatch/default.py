@@ -44,10 +44,12 @@ def _present_pick(pool: list, kind: str = "movie") -> None:
         DIALOG.ok("What to Watch", "No matching items were found in your Kodi library.")
         return
 
+    state = randomizer.load_state()
     remaining = list(pool)
     while remaining:
-        pick = randomizer.pick_random(remaining)
-        heading, body = randomizer.format_pick_summary(pick, kind=kind)
+        pick = randomizer.pick_random(remaining, state=state)
+        pick_kind = pick.get("_kind") or kind
+        heading, body = randomizer.format_pick_summary(pick, kind=pick_kind)
         # Kodi yesnocustom: 1 = Yes (Play Now), 2 = Custom (Spin Again), 0/-1 = Cancel
         choice = DIALOG.yesnocustom(
             heading,
@@ -57,6 +59,7 @@ def _present_pick(pool: list, kind: str = "movie") -> None:
             yeslabel="Play Now",
         )
         if choice == 1:
+            randomizer.record_pick(pick)
             _play_video_item(pick)
             return
         if choice == 2:
@@ -218,6 +221,38 @@ def _spin_pvr_channel() -> None:
         randomizer.jsonrpc("Player.Open", {"item": {"channelid": pick["channelid"]}})
 
 
+def _spin_in_progress() -> None:
+    pool = randomizer.get_in_progress_items()
+    if not pool:
+        DIALOG.ok("Continue Watching", "No partially watched movies or episodes found.")
+        return
+    _present_pick(pool, kind="movie")
+
+
+def _spin_double_feature() -> None:
+    unwatched_only = _bool_setting("default_unwatched_only", True)
+    movies = randomizer.get_movies()
+    pair = randomizer.build_double_feature(movies, max_total_minutes=260, unwatched_only=unwatched_only)
+    if len(pair) < 2:
+        DIALOG.ok("Double Feature", "Need at least 2 movies in your Kodi library.")
+        return
+    total_mins = int(round(sum(randomizer.runtime_minutes(m) for m in pair)))
+    preview = "\n".join(
+        f"• {m.get('title', 'Movie')} ({m.get('year', '')}) — {int(round(randomizer.runtime_minutes(m)))} min"
+        for m in pair
+    )
+    if not DIALOG.yesno("Tonight's Double Feature", f"{preview}\n\nTotal runtime: ~{total_mins} min. Queue both?"):
+        return
+    playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+    playlist.clear()
+    for m in pair:
+        path = m.get("file")
+        if path:
+            playlist.add(path, xbmcgui.ListItem(m.get("title") or "Movie"))
+    if playlist.size() > 0:
+        xbmc.Player().play(playlist)
+
+
 def main() -> None:
     menu = [
         "Quick Spin: Random Unwatched Movie",
@@ -227,6 +262,9 @@ def main() -> None:
         "Sitcom / Show Mini-Marathon",
         "Spin a Random Kodi Favourite",
         "Spin a Random Live TV / PVR Channel",
+        "Continue Watching Roulette (In-Progress)",
+        "Tonight's Double Feature (2-Movie Queue)",
+        "Clear Recent Spin History",
     ]
     idx = DIALOG.select("What to Watch", menu)
     if idx == 0:
@@ -243,6 +281,13 @@ def main() -> None:
         _spin_favourite()
     elif idx == 6:
         _spin_pvr_channel()
+    elif idx == 7:
+        _spin_in_progress()
+    elif idx == 8:
+        _spin_double_feature()
+    elif idx == 9:
+        randomizer.save_state({"recent": [], "excluded": []})
+        DIALOG.ok("Spin History Cleared", "Recent spin cooldown history has been reset.")
 
 
 if __name__ == "__main__":

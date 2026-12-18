@@ -78,6 +78,7 @@ def _attach_adaptive_props(li, kind: str) -> None:
 def _show_root() -> None:
     items = [
         ("Search Web / Google", "SEARCH", _build_url(action="search_prompt"), "Fast search via Google API, DuckDuckGo Lite, or SearXNG."),
+        ("Quick Video Search (Archive / Vimeo / Commons)", "VIDEO SEARCH", _build_url(action="video_search_prompt"), "Search open video portals directly inside Kodi."),
         ("Open URL Directly", "URL", _build_url(action="open_url_prompt"), "Enter any webpage or direct MP4/HLS (.m3u8) stream URL."),
         ("Bookmarks", "SAVED", _build_url(action="bookmarks"), "Saved video sites and quick-launch links."),
         ("Recent History", "HISTORY", _build_url(action="history"), "Recent searches and visited pages."),
@@ -153,11 +154,25 @@ def _handle_inspect(url: str) -> None:
         )
         xbmcplugin.addDirectoryItem(HANDLE, _build_url(action="external_open", url=info["url"]), notice, False)
 
+    if len(info["streams"]) >= 2:
+        q_li = _new_listitem(f"Queue All {len(info['streams'])} Streams on This Page", "PLAYLIST")
+        set_video_info(q_li, "Queue All Streams", plot=info["url"])
+        xbmcplugin.addDirectoryItem(HANDLE, _build_url(action="queue_all", url=info["url"]), q_li, False)
+
     for stream in info["streams"]:
         li = _new_listitem(stream["title"], f"STREAM · {stream['kind']}")
         li.setProperty("IsPlayable", "true")
         if stream.get("is_adaptive"):
             _attach_adaptive_props(li, stream["kind"])
+        if stream["kind"] == "HLS":
+            li.addContextMenuItems(
+                [
+                    (
+                        "Choose HLS Quality Variant",
+                        f"RunPlugin({_build_url(action='hls_variants', stream_url=stream['url'], referer=info['url'])})",
+                    )
+                ]
+            )
         set_video_info(li, stream["title"], plot=stream["url"])
         xbmcplugin.addDirectoryItem(HANDLE, stream["kodi_url"], li, False)
 
@@ -278,6 +293,46 @@ def _show_history() -> None:
     xbmcplugin.endOfDirectory(HANDLE)
 
 
+def _handle_video_search() -> None:
+    query = xbmcgui.Dialog().input("Video Search (Archive / Vimeo / Commons)")
+    if not query:
+        xbmcplugin.endOfDirectory(HANDLE)
+        return
+    _handle_search(f"{query} (site:archive.org OR site:vimeo.com OR site:commons.wikimedia.org)")
+
+
+def _handle_queue_all(url: str) -> None:
+    try:
+        info = video_extractor.inspect_url(url, timeout=_timeout())
+    except Exception as exc:
+        xbmcgui.Dialog().ok("Queue Error", str(exc))
+        return
+    if not info.get("streams"):
+        xbmcgui.Dialog().ok("No Streams", "No direct playable streams found on this page.")
+        return
+    playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+    playlist.clear()
+    for s in info["streams"]:
+        playlist.add(s["kodi_url"], _new_listitem(s["title"]))
+    if playlist.size() > 0:
+        xbmc.Player().play(playlist)
+
+
+def _handle_hls_variants(stream_url: str, referer: str) -> None:
+    try:
+        variants = video_extractor.fetch_hls_variants(stream_url, referer=referer, timeout=_timeout())
+    except Exception as exc:
+        xbmcgui.Dialog().ok("HLS Variants Error", str(exc))
+        return
+    if not variants:
+        xbmcgui.Dialog().ok("HLS Quality", "This stream is a single-bitrate playlist (no master variants).")
+        return
+    idx = xbmcgui.Dialog().select("Choose HLS Quality", [v["label"] for v in variants])
+    if idx >= 0:
+        chosen = video_extractor.build_kodi_stream_url(variants[idx]["url"], referer=referer)
+        xbmc.Player().play(chosen)
+
+
 def router(param_str: str) -> None:
     params = dict(urllib.parse.parse_qsl(param_str.lstrip("?")))
     action = params.get("action")
@@ -286,10 +341,16 @@ def router(param_str: str) -> None:
         _show_root()
     elif action == "search_prompt":
         _handle_search(params.get("q", ""))
+    elif action == "video_search_prompt":
+        _handle_video_search()
     elif action == "open_url_prompt":
         _handle_open_url_prompt()
     elif action == "inspect":
         _handle_inspect(params.get("url", ""))
+    elif action == "queue_all":
+        _handle_queue_all(params.get("url", ""))
+    elif action == "hls_variants":
+        _handle_hls_variants(params.get("stream_url", ""), params.get("referer", ""))
     elif action == "play_handoff":
         _handle_play_handoff(params.get("plugin_url", ""), params.get("source_url", ""), params.get("addon_id", ""))
     elif action == "reader":

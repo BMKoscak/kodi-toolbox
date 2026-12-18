@@ -2,6 +2,7 @@
 """Backup & restore engine for Kodi settings, keymaps, sources, and Afterglow skin data."""
 
 import datetime
+import hashlib
 import json
 import os
 import tempfile
@@ -103,6 +104,56 @@ def _join_vfs(dir_path: str, filename: str) -> str:
     return os.path.join(dir_path, filename)
 
 
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def collect_afterglow_snapshot_files(userdata_dir: str) -> list:
+    """Collect Afterglow skin/screensaver/sound settings and keymaps only."""
+    files = []
+    seen = set()
+
+    def add_tree(abs_root: str) -> None:
+        if not os.path.isdir(abs_root):
+            return
+        for root, dirs, filenames in os.walk(abs_root):
+            dirs[:] = sorted(d for d in dirs if d.lower() not in SKIP_ADDON_DATA_DIRS)
+            for fname in sorted(filenames):
+                full = os.path.join(root, fname)
+                rel = os.path.relpath(full, userdata_dir).replace(os.sep, "/")
+                if rel not in seen:
+                    seen.add(rel)
+                    files.append((full, rel))
+
+    add_tree(os.path.join(userdata_dir, "keymaps"))
+    for aid in ("skin.afterglow", "screensaver.afterglow", "resource.uisounds.afterglow"):
+        add_tree(os.path.join(userdata_dir, "addon_data", aid))
+    return files
+
+
+def find_missing_addons(manifest_addons: list, installed_addons: list = None) -> list:
+    """Compare backed-up installed_addons.json against currently installed addons."""
+    installed = installed_addons if installed_addons is not None else get_installed_addons()
+    installed_ids = {a.get("addonid") for a in installed if a.get("addonid")}
+    missing = []
+    for entry in manifest_addons or []:
+        aid = entry.get("addonid")
+        if aid and aid not in installed_ids:
+            missing.append(entry)
+    return missing
+
+
 def create_backup(
     userdata_dir: str,
     dest_dir: str,
@@ -111,10 +162,11 @@ def create_backup(
     kodi_version: str = "",
     installed_addons: list = None,
     prefix: str = "kodi-backup",
+    file_pairs_override: list = None,
 ) -> dict:
-    """Create a staged zip backup and copy it to dest_dir (local or VFS share)."""
+    """Create a staged zip backup with SHA-256 checksums and copy it to dest_dir."""
     options = dict(options or {})
-    file_pairs = collect_backup_files(userdata_dir, options)
+    file_pairs = file_pairs_override if file_pairs_override is not None else collect_backup_files(userdata_dir, options)
     afterglow_detected = any(
         rel.startswith("addon_data/skin.afterglow/") or rel.startswith("addon_data/screensaver.afterglow/")
         for _, rel in file_pairs
@@ -133,6 +185,7 @@ def create_backup(
         afterglow_detected = True
 
     total_bytes = sum(os.path.getsize(src) for src, _ in file_pairs)
+    checksums = {f"userdata/{rel}": _sha256_file(src) for src, rel in file_pairs}
     manifest = {
         "created_at": datetime.datetime.now().isoformat(timespec="seconds"),
         "kodi_version": kodi_version,
@@ -140,6 +193,7 @@ def create_backup(
         "total_uncompressed_bytes": total_bytes,
         "afterglow_detected": afterglow_detected,
         "categories": [k for k, v in options.items() if v],
+        "sha256": checksums,
     }
 
     xbmcvfs.mkdirs(dest_dir)
@@ -232,6 +286,18 @@ def read_backup_manifest(vfs_zip_path: str) -> dict:
             os.remove(tmp_zip)
 
 
+def read_backup_addons(vfs_zip_path: str) -> list:
+    tmp_zip = _stage_from_vfs(vfs_zip_path)
+    try:
+        with zipfile.ZipFile(tmp_zip, "r") as zf:
+            if "installed_addons.json" in zf.namelist():
+                return json.loads(zf.read("installed_addons.json").decode("utf-8"))
+            return []
+    finally:
+        if os.path.exists(tmp_zip):
+            os.remove(tmp_zip)
+
+
 def validate_safe_relpath(member_name: str, expected_prefix: str = "userdata/") -> str:
     """Validate zip member path against zip-slip traversal; return safe relative path or None."""
     norm = member_name.replace("\\", "/")
@@ -262,21 +328,26 @@ def restore_backup(vfs_zip_path: str, userdata_dir: str) -> dict:
         with zipfile.ZipFile(tmp_zip, "r") as zf:
             if "backup_manifest.json" in zf.namelist():
                 manifest = json.loads(zf.read("backup_manifest.json").decode("utf-8"))
-            # First pass: validate ALL entries before writing anything
+            # First pass: validate ALL entries & SHA-256 checksums before writing anything
+            expected_hashes = manifest.get("sha256") or {}
             safe_entries = []
             for info in zf.infolist():
                 rel = validate_safe_relpath(info.filename, expected_prefix="userdata/")
                 if rel is not None:
-                    safe_entries.append((info, rel))
+                    data = zf.read(info)
+                    exp = expected_hashes.get(info.filename)
+                    if exp and _sha256_bytes(data) != exp:
+                        raise ValueError(f"Checksum mismatch in backup for {info.filename}")
+                    safe_entries.append((rel, data))
 
             target_root = os.path.abspath(userdata_dir)
-            for info, rel in safe_entries:
+            for rel, data in safe_entries:
                 dest_file = os.path.abspath(os.path.join(target_root, *rel.split("/")))
                 if os.path.commonpath([target_root, dest_file]) != target_root:
-                    raise ValueError(f"Escaped target directory: {info.filename}")
+                    raise ValueError(f"Escaped target directory: {rel}")
                 os.makedirs(os.path.dirname(dest_file), exist_ok=True)
-                with zf.open(info, "r") as src, open(dest_file, "wb") as dst:
-                    dst.write(src.read())
+                with open(dest_file, "wb") as dst:
+                    dst.write(data)
                 restored_files.append(rel)
     finally:
         if os.path.exists(tmp_zip):

@@ -30,7 +30,7 @@ def _ram_percent() -> int:
         return 20
 
 
-def _offer_apply_profile(measured_mbps: float, source_label: str) -> None:
+def _offer_apply_profile(measured_mbps: float, source_label: str, jitter_pct: float = 0.0) -> None:
     free_mb = cache_tuner.parse_memory_mb(xbmc.getInfoLabel("System.Memory(free)"), 1024)
     total_mb = cache_tuner.parse_memory_mb(xbmc.getInfoLabel("System.Memory(total)"), 2048)
     profile = cache_tuner.recommend_cache_profile(
@@ -38,6 +38,15 @@ def _offer_apply_profile(measured_mbps: float, source_label: str) -> None:
         total_ram_mb=total_mb,
         measured_mbps=measured_mbps,
         max_ram_percent=_ram_percent(),
+        jitter_pct=jitter_pct,
+    )
+    cache_tuner.record_benchmark(
+        {
+            "source": source_label,
+            "mbps": profile["measured_mbps"],
+            "jitter_pct": profile["jitter_pct"],
+            "tier": profile["tier"],
+        }
     )
 
     build_ver = xbmc.getInfoLabel("System.BuildVersion")
@@ -45,9 +54,9 @@ def _offer_apply_profile(measured_mbps: float, source_label: str) -> None:
     mode_note = "Kodi 21+ Settings API" if major >= 21 else "advancedsettings.xml"
 
     summary = (
-        f"{source_label}: {profile['measured_mbps']} Mbps ({profile['tier']})\n"
-        f"RAM Free/Total: {free_mb} / {total_mb} MB\n"
-        f"Recommended: {profile['memorysize_mb']} MB cache · buffermode={profile['buffermode']} · "
+        f"{source_label}: {profile['measured_mbps']} Mbps (Jitter: {profile['jitter_pct']}%)\n"
+        f"Tier: {profile['tier']} · Free RAM: {free_mb}/{total_mb} MB\n"
+        f"Recommended: {profile['memorysize_mb']} MB · buffermode={profile['buffermode']} · "
         f"readfactor={profile['readfactor']}\n"
         f"Apply via {mode_note}?"
     )
@@ -92,11 +101,21 @@ def _run_http_benchmark() -> None:
 
     if result["cancelled"]:
         return
-    _offer_apply_profile(result["mbps"], f"HTTP ({result['latency_ms']} ms)")
+    _offer_apply_profile(result["mbps"], f"HTTP ({result['latency_ms']} ms)", jitter_pct=result.get("jitter_pct", 0.0))
 
 
 def _run_vfs_benchmark() -> None:
-    file_path = DIALOG.browse(1, "Select a video file on your NAS / SMB / NFS share", "video")
+    sources_xml = os.path.join(cache_tuner.translate_path("special://userdata/"), "sources.xml")
+    sources = cache_tuner.parse_kodi_sources(sources_xml)
+    default_root = "video"
+    if sources:
+        picks = ["Browse All Video Sources"] + [f"{s['name']} ({s['path']})" for s in sources]
+        s_idx = DIALOG.select("Pick Source for NAS Speed Test", picks)
+        if s_idx < 0:
+            return
+        if s_idx > 0:
+            default_root = sources[s_idx - 1]["path"]
+    file_path = DIALOG.browse(1, "Select a video file on your NAS / SMB / NFS share", "video", "", False, False, default_root)
     if not file_path:
         return
     cap = _cap_seconds()
@@ -120,7 +139,19 @@ def _run_vfs_benchmark() -> None:
 
     if result["cancelled"] or result["bytes"] == 0:
         return
-    _offer_apply_profile(result["mbps"], "NAS / Share")
+    _offer_apply_profile(result["mbps"], "NAS / Share", jitter_pct=result.get("jitter_pct", 0.0))
+
+
+def _show_history() -> None:
+    history = cache_tuner.load_benchmark_history()
+    if not history:
+        DIALOG.ok("Speed Test History", "No benchmarks recorded yet.")
+        return
+    lines = [
+        f"{h.get('ts', '')} · {h.get('source', '')} → {h.get('mbps', 0)} Mbps (Jitter {h.get('jitter_pct', 0)}%)"
+        for h in history[:6]
+    ]
+    DIALOG.ok("Recent Speed Tests", "\n".join(lines))
 
 
 def _show_status() -> None:
@@ -151,6 +182,7 @@ def main() -> None:
         "Run Internet / HTTP Speed Test & Tune",
         "Run NAS / SMB / NFS Share Speed Test & Tune",
         "View Current RAM & Cache Status",
+        "View Speed Test History",
         "Reset Cache Settings to Kodi Defaults",
         "Addon Settings",
     ]
@@ -162,12 +194,14 @@ def main() -> None:
     elif idx == 2:
         _show_status()
     elif idx == 3:
+        _show_history()
+    elif idx == 4:
         if DIALOG.yesno("Reset Cache", "Reset Kodi video cache settings to defaults?"):
             major = cache_tuner.parse_kodi_major_version(xbmc.getInfoLabel("System.BuildVersion"))
             xml_path = os.path.join(cache_tuner.translate_path("special://userdata/"), "advancedsettings.xml")
             cache_tuner.reset_cache_defaults(major, xml_path)
             DIALOG.ok("Reset Complete", "Cache settings restored to defaults.")
-    elif idx == 4:
+    elif idx == 5:
         ADDON.openSettings()
 
 

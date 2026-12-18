@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.whattowatch" name="What to Watch Randomizer" version="1.0.0" provider-name="BMKoscak">
+<addon id="script.whattowatch" name="What to Watch Randomizer" version="1.1.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -7,10 +7,13 @@
     <provides>executable video</provides>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Spin a random unwatched movie, next episode, marathon, favourite, or Live TV channel</summary>
-    <description lang="en_GB">Beat choice paralysis in Kodi. Filter movies or shows by genre, runtime, rating, or decade, queue a sitcom mini-marathon, spin your Kodi favourites, or pick a random PVR channel. Designed for clean display in the Afterglow skin.</description>
+    <summary lang="en_GB">Spin a random unwatched movie, next episode, double feature, marathon, or Live TV channel</summary>
+    <description lang="en_GB">Beat choice paralysis in Kodi. Filter movies or shows by genre, runtime, rating, or decade, spin in-progress Continue Watching items, queue a Double Feature or sitcom mini-marathon, spin your Kodi favourites, or pick a random PVR channel. Designed for clean display in the Afterglow skin.</description>
     <platform>all</platform>
     <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>1.1.0: Added Continue Watching Roulette, Tonight's Double Feature (2-movie queue), and recent spin cooldown tracking.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

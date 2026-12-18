@@ -2,12 +2,76 @@
 """Core JSON-RPC queries, filtering, and random selection for What to Watch."""
 
 import json
+import os
 import random
 
 import xbmc
+import xbmcvfs
 
 
 MARATHON_CHOICES = [3, 4, 5, 6, 8, 10]
+
+
+def translate_path(path: str) -> str:
+    fn = getattr(xbmcvfs, "translatePath", None) or getattr(xbmc, "translatePath", None)
+    return fn(path) if fn else path
+
+
+def get_state_path(addon_id: str = "script.whattowatch") -> str:
+    return os.path.join(translate_path(f"special://profile/addon_data/{addon_id}/"), "state.json")
+
+
+def load_state(path: str = None) -> dict:
+    path = path or get_state_path()
+    if not os.path.isfile(path):
+        return {"recent": [], "excluded": []}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return {
+                "recent": list(data.get("recent", [])),
+                "excluded": list(data.get("excluded", [])),
+            }
+    except Exception:
+        return {"recent": [], "excluded": []}
+
+
+def save_state(state: dict, path: str = None) -> None:
+    path = path or get_state_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
+
+
+def item_key(item: dict) -> str:
+    if item.get("movieid"):
+        return f"movie:{item['movieid']}"
+    if item.get("episodeid"):
+        return f"ep:{item['episodeid']}"
+    return f"title:{item.get('title') or item.get('label') or ''}"
+
+
+def record_pick(item: dict, path: str = None, max_recent: int = 20) -> dict:
+    state = load_state(path)
+    k = item_key(item)
+    recent = [x for x in state["recent"] if x != k]
+    recent.insert(0, k)
+    state["recent"] = recent[:max_recent]
+    save_state(state, path)
+    return state
+
+
+def toggle_exclude(item: dict, path: str = None) -> bool:
+    state = load_state(path)
+    k = item_key(item)
+    if k in state["excluded"]:
+        state["excluded"].remove(k)
+        excluded = False
+    else:
+        state["excluded"].append(k)
+        excluded = True
+    save_state(state, path)
+    return excluded
 
 
 def jsonrpc(method: str, params: dict = None) -> dict:
@@ -37,6 +101,7 @@ def get_movies() -> list:
                 "plot",
                 "playcount",
                 "file",
+                "resume",
             ]
         },
     )
@@ -62,6 +127,7 @@ def get_all_episodes() -> list:
                 "plot",
                 "playcount",
                 "file",
+                "resume",
                 "tvshowid",
             ]
         },
@@ -176,11 +242,63 @@ def filter_items(
     return results
 
 
-def pick_random(items: list, rng=None):
+def pick_random(items: list, rng=None, state: dict = None):
     if not items:
         return None
     chooser = rng or random
-    return chooser.choice(items)
+    pool = items
+    if state:
+        excluded = set(state.get("excluded", []))
+        pool = [i for i in items if item_key(i) not in excluded] or items
+        recent = set(state.get("recent", []))
+        fresh = [i for i in pool if item_key(i) not in recent]
+        if fresh:
+            pool = fresh
+    return chooser.choice(pool)
+
+
+def get_in_progress_items(movies: list = None, episodes: list = None) -> list:
+    """Return movies and episodes that have a non-zero resume position."""
+    movies = get_movies() if movies is None else movies
+    episodes = get_all_episodes() if episodes is None else episodes
+    results = []
+    for m in movies:
+        pos = float((m.get("resume") or {}).get("position", 0) or 0)
+        if pos > 0:
+            item = dict(m)
+            item["_kind"] = "movie"
+            results.append(item)
+    for ep in episodes:
+        pos = float((ep.get("resume") or {}).get("position", 0) or 0)
+        if pos > 0:
+            item = dict(ep)
+            item["_kind"] = "episode"
+            results.append(item)
+    return results
+
+
+def build_double_feature(
+    movies: list,
+    max_total_minutes: int = 260,
+    unwatched_only: bool = True,
+    rng=None,
+) -> list:
+    """Pick 2 distinct movies whose combined runtime fits within max_total_minutes."""
+    pool = filter_items(movies, unwatched_only=unwatched_only)
+    if len(pool) < 2:
+        pool = list(movies)
+    if len(pool) < 2:
+        return []
+    chooser = rng or random
+    shuffled = list(pool)
+    chooser.shuffle(shuffled)
+    for i, first in enumerate(shuffled):
+        m1 = runtime_minutes(first)
+        for second in shuffled[i + 1 :]:
+            m2 = runtime_minutes(second)
+            if m1 > 0 and m2 > 0 and (m1 + m2) <= max_total_minutes:
+                return [first, second]
+    return shuffled[:2]
 
 
 def build_marathon_queue(episodes: list, count: int = 4, show_title: str = None, rng=None) -> list:

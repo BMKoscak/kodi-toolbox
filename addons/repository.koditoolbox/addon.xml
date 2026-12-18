@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.koditoolbox" name="Kodi Toolbox Repository" version="1.0.0" provider-name="BMKoscak">
+<addon id="repository.koditoolbox" name="Kodi Toolbox Repository" version="1.1.0" provider-name="BMKoscak">
   <extension point="xbmc.addon.repository" name="Kodi Toolbox Repository">
     <dir minversion="19.0.0">
-      <info compressed="false">https://bmkoscak.github.io/kodi-toolbox/zips/addons.xml</info>
-      <checksum>https://bmkoscak.github.io/kodi-toolbox/zips/addons.xml.md5</checksum>
-      <datadir zip="true">https://bmkoscak.github.io/kodi-toolbox/zips/</datadir>
+      <info compressed="false">https://thebenn.me/kodi-toolbox/zips/addons.xml</info>
+      <checksum>https://thebenn.me/kodi-toolbox/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://thebenn.me/kodi-toolbox/zips/</datadir>
       <hashes>false</hashes>
     </dir>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Essential Kodi 19-21+ utilities, media tools, and Afterglow-ready addons</summary>
-    <description lang="en_GB">A lightweight, pure-Python Kodi 19-21+ repository featuring What to Watch Randomizer, Quick Settings Backup &amp; Restore (with Afterglow skin support), Per-Show Audio &amp; Subtitle Memory, Network &amp; Cache Tuner, Public Feeds &amp; Archive Browser, and Fast In-Kodi Web &amp; Video Browser.</description>
+    <summary lang="en_GB">7 fast, zero-bloat Kodi 19-22 add-ons for LibreELEC, Android TV, PC, and the Afterglow skin</summary>
+    <description lang="en_GB">A lightweight, pure-Python Kodi 19-22 repository featuring What to Watch Randomizer, Quick Settings Backup &amp; Restore (with Afterglow skin snapshots), Per-Show Audio &amp; Subtitle Memory, Network &amp; Cache Tuner, Storage &amp; Thumbnail Cleaner, Public Feeds &amp; Archive Browser, and Fast In-Kodi Web &amp; Video Browser.</description>
     <platform>all</platform>
     <assets>
       <icon>icon.png</icon>

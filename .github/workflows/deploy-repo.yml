@@ -30,14 +30,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Ensure addon artwork exists
-        run: python tools/generate_icons.py --if-missing
+      - name: Ensure addon artwork and docs assets exist
+        run: |
+          python tools/generate_icons.py --if-missing
+          python tools/generate_docs_assets.py --if-missing
 
-      - name: Run unit tests
+      - name: Run unit and E2E tests
         run: python -m unittest discover -s tests -v
 
       - name: Build Kodi repository dist/
-        run: python tools/build_repo.py --github-repo "${{ github.repository }}"
+        run: |
+          if [ "${{ github.repository }}" = "BMKoscak/kodi-toolbox" ]; then
+            python tools/build_repo.py --base-url "https://thebenn.me/kodi-toolbox"
+          else
+            python tools/build_repo.py --github-repo "${{ github.repository }}"
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

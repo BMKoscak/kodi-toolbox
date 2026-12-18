@@ -6,6 +6,8 @@ import importlib.util
 import json
 import os
 import py_compile
+import re
+import sqlite3
 import struct
 import sys
 import tempfile
@@ -47,6 +49,7 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             "script.quickbackup",
             "service.autosubaudio",
             "script.netcachetuner",
+            "script.kodicleaner",
             "plugin.video.publicfeeds",
             "plugin.video.fastbrowser",
         ]
@@ -76,7 +79,7 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             fw, fh = struct.unpack(">II", fhdr[16:24])
             self.assertEqual((fw, fh), (1280, 720))
 
-        # Syntax check every .py file & parse every .xml file
+        # Syntax check every .py file & parse every .xml and .svg file
         for dirpath, _, filenames in os.walk(ROOT_DIR):
             if any(skip in dirpath for skip in (".git", "dist", "__pycache__")):
                 continue
@@ -84,7 +87,7 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 full = os.path.join(dirpath, fname)
                 if fname.endswith(".py"):
                     py_compile.compile(full, doraise=True)
-                elif fname.endswith(".xml"):
+                elif fname.endswith((".xml", ".svg")):
                     ET.parse(full)
 
     def test_build_repo_outputs(self):
@@ -101,11 +104,14 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 dist_dir=dist_dir,
                 github_repo="exampleuser/kodi-addon-repo",
             )
-            self.assertEqual(res["addon_count"], 7)
+            self.assertEqual(res["addon_count"], 8)
             self.assertEqual(res["base_url"], "https://exampleuser.github.io/kodi-addon-repo")
 
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, ".nojekyll")))
-            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-1.0.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-1.1.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "sitemap.xml")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "robots.txt")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "social-preview.png")))
 
             addons_xml_path = os.path.join(dist_dir, "zips", "addons.xml")
             md5_path = os.path.join(dist_dir, "zips", "addons.xml.md5")
@@ -116,10 +122,17 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             self.assertEqual(len(md5_text), 32)
             self.assertEqual(md5_text, hashlib.md5(xml_bytes).hexdigest())
 
-            # Check index.html has plain Kodi CHTTPDirectory-compatible <a> link
+            # Check index.html SEO tags + Kodi CHTTPDirectory link safety
             with open(os.path.join(dist_dir, "index.html"), "r", encoding="utf-8") as f:
                 html_str = f.read()
-            self.assertIn('href="repository.koditoolbox-1.0.0.zip">repository.koditoolbox-1.0.0.zip</a>', html_str)
+            self.assertIn('href="repository.koditoolbox-1.1.0.zip">repository.koditoolbox-1.1.0.zip</a>', html_str)
+            self.assertIn('property="og:image"', html_str)
+            self.assertIn('application/ld+json', html_str)
+
+            # Ensure repository zip is the ONLY relative non-# <a href> so CHTTPDirectory stays clean
+            hrefs = re.findall(r'<a[^>]+href="([^"]+)"', html_str)
+            relative_hrefs = [h for h in hrefs if not h.startswith(("#", "http://", "https://"))]
+            self.assertEqual(relative_hrefs, ["repository.koditoolbox-1.1.0.zip"])
 
             # Check zip POSIX paths and copied assets
             for aid in res["addons"]:
@@ -127,7 +140,7 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "addon.xml")))
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "icon.png")))
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "fanart.png")))
-                zpath = os.path.join(zdir, f"{aid}-1.0.0.zip")
+                zpath = os.path.join(zdir, f"{aid}-1.1.0.zip")
                 self.assertTrue(os.path.isfile(zpath))
                 with zipfile.ZipFile(zpath, "r") as zf:
                     names = zf.namelist()
@@ -416,6 +429,108 @@ class TestFastBrowser(unittest.TestCase):
         self.assertNotIn("https://commons.wikimedia.org/wiki/File:Demo_Clip.webm", wiki_stream_urls)
         self.assertIn("https://commons.wikimedia.org/wiki/File:Demo_Clip.webm", wiki_link_urls)
         self.assertEqual(len(wiki_parsed["streams"]), 60)
+
+        # v1.1.0 HLS master variant parser
+        hls_master = (
+            "#EXTM3U\n"
+            "#EXT-X-STREAM-INF:BANDWIDTH=1200000,RESOLUTION=1280x720\n"
+            "720p/index.m3u8\n"
+            "#EXT-X-STREAM-INF:BANDWIDTH=4500000,RESOLUTION=1920x1080\n"
+            "1080p/index.m3u8\n"
+        )
+        variants = self.ext.parse_hls_master_variants(hls_master, "https://cdn.example.org/video/master.m3u8")
+        self.assertEqual(len(variants), 2)
+        self.assertIn("1080p", variants[0]["label"])
+        self.assertEqual(variants[0]["url"], "https://cdn.example.org/video/1080p/index.m3u8")
+
+
+class TestKodiCleanerAndV11Features(unittest.TestCase):
+    def test_storage_cleaner_and_orphan_detection(self):
+        cleaner = load_addon_module("script.kodicleaner", "resources/lib/cleaner.py", "kc_cleaner")
+        with tempfile.TemporaryDirectory() as tmp:
+            home = os.path.join(tmp, "home")
+            userdata = os.path.join(tmp, "userdata")
+            temp = os.path.join(tmp, "temp")
+            os.makedirs(os.path.join(home, "addons", "packages"))
+            os.makedirs(os.path.join(userdata, "Database"))
+            os.makedirs(os.path.join(userdata, "Thumbnails", "0"))
+            os.makedirs(os.path.join(userdata, "addon_data", "plugin.test", "cache"))
+            os.makedirs(temp)
+
+            with open(os.path.join(home, "addons", "packages", "old-1.0.zip"), "wb") as f:
+                f.write(b"0" * 1024)
+            with open(os.path.join(temp, "kodi.log"), "w", encoding="utf-8") as f:
+                f.write("active log")
+            with open(os.path.join(temp, "junk.tmp"), "wb") as f:
+                f.write(b"1" * 512)
+            with open(os.path.join(userdata, "addon_data", "plugin.test", "cache", "c.bin"), "wb") as f:
+                f.write(b"2" * 256)
+
+            keep_thumb = os.path.join(userdata, "Thumbnails", "0", "keep.jpg")
+            orphan_thumb = os.path.join(userdata, "Thumbnails", "0", "orphan.jpg")
+            with open(keep_thumb, "wb") as f:
+                f.write(b"K" * 100)
+            with open(orphan_thumb, "wb") as f:
+                f.write(b"O" * 300)
+
+            db_path = os.path.join(userdata, "Database", "Textures13.db")
+            conn = sqlite3.connect(db_path)
+            conn.execute("CREATE TABLE texture (id INTEGER PRIMARY KEY, cachedurl TEXT)")
+            conn.execute("INSERT INTO texture (cachedurl) VALUES ('0/keep.jpg')")
+            conn.commit()
+            conn.close()
+
+            rep = cleaner.scan_storage(home, userdata, temp, {"keep_recent_logs": True})
+            self.assertEqual(rep["packages_bytes"], 1024)
+            self.assertEqual(rep["temp_bytes"], 512)
+            self.assertEqual(rep["addon_caches_bytes"], 256)
+            self.assertEqual(rep["orphan_thumbnails_bytes"], 300)
+
+            purged = cleaner.purge_targets(rep["orphan_thumbnails"])
+            self.assertEqual(purged["deleted_count"], 1)
+            self.assertTrue(os.path.isfile(keep_thumb))
+            self.assertFalse(os.path.isfile(orphan_thumb))
+
+    def test_v11_addons_new_helpers(self):
+        wtw = load_addon_module("script.whattowatch", "resources/lib/randomizer.py", "wtw_v11")
+        movies = [
+            {"movieid": 1, "title": "M1", "runtime": 5400, "playcount": 0, "resume": {"position": 120}},
+            {"movieid": 2, "title": "M2", "runtime": 6000, "playcount": 0, "resume": {"position": 0}},
+        ]
+        self.assertEqual(len(wtw.get_in_progress_items(movies, [])), 1)
+        self.assertEqual(len(wtw.build_double_feature(movies, max_total_minutes=200)), 2)
+
+        qb = load_addon_module("script.quickbackup", "resources/lib/backup_engine.py", "qb_v11")
+        with tempfile.TemporaryDirectory() as tmp:
+            ud = os.path.join(tmp, "ud")
+            bk = os.path.join(tmp, "bk")
+            os.makedirs(os.path.join(ud, "keymaps"))
+            with open(os.path.join(ud, "keymaps", "k.xml"), "w", encoding="utf-8") as f:
+                f.write("<keymap/>")
+            snap = qb.create_backup(ud, bk, file_pairs_override=qb.collect_afterglow_snapshot_files(ud), prefix="afterglow-snapshot")
+            self.assertIn("userdata/keymaps/k.xml", snap["manifest"]["sha256"])
+
+            # Corrupt zip content and verify SHA-256 tamper check rejects restore
+            bad_zip = os.path.join(tmp, "tampered.zip")
+            with zipfile.ZipFile(snap["dest_path"], "r") as zin, zipfile.ZipFile(bad_zip, "w") as zout:
+                for item in zin.infolist():
+                    data = b"<keymap><tampered/></keymap>" if item.filename == "userdata/keymaps/k.xml" else zin.read(item)
+                    zout.writestr(item, data)
+            with self.assertRaises(ValueError):
+                qb.restore_backup(bad_zip, os.path.join(tmp, "out"))
+
+        asa = load_addon_module("service.autosubaudio", "resources/lib/track_manager.py", "asa_v11")
+        self.assertEqual(
+            asa.select_best_audio_stream(
+                [{"index": 0, "language": "jpn", "channels": 2}, {"index": 1, "language": "jpn", "channels": 6}],
+                {"audio_lang": "jpn"},
+            ),
+            1,
+        )
+
+        pf = load_addon_module("plugin.video.publicfeeds", "resources/lib/feed_parser.py", "pf_v11")
+        opml_xml = pf.export_opml([{"title": "NASA", "url": "https://example.org/nasa.xml"}])
+        self.assertEqual(pf.parse_opml(opml_xml)[0]["url"], "https://example.org/nasa.xml")
 
 
 if __name__ == "__main__":

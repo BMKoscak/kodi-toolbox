@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.fastbrowser" name="Fast In-Kodi Web &amp; Video Browser" version="1.0.0" provider-name="BMKoscak">
+<addon id="plugin.video.fastbrowser" name="Fast In-Kodi Web &amp; Video Browser" version="1.1.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -7,10 +7,13 @@
     <provides>video</provides>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">Fast in-Kodi Google/web search, HTML5/HLS/DASH stream extractor, and reader view</summary>
-    <description lang="en_GB">Search the web (via Google Custom Search API, DuckDuckGo Lite, or SearXNG), open URLs 100% inside Kodi, extract playable MP4/HLS/DASH video streams directly into Kodi's hardware player, hand off YouTube/Vimeo/Twitch/Archive links, read clean article text, and manage bookmarks.</description>
+    <summary lang="en_GB">Fast in-Kodi Google/web search, HLS quality picker, stream extractor, and reader view</summary>
+    <description lang="en_GB">Search the web (via Google Custom Search API, DuckDuckGo Lite, or SearXNG) 100% inside Kodi; extract playable MP4/HLS/DASH video streams directly into Kodi's hardware player, pick HLS master stream qualities, queue all page streams, hand off YouTube/Vimeo/Twitch/Archive links, read clean article text, and save bookmarks.</description>
     <platform>all</platform>
     <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>1.1.0: Added HLS master playlist quality selector, Queue All Streams on Page, and Quick Video Search shortcut.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

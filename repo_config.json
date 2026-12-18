@@ -1,11 +1,13 @@
 {
   "repo_id": "repository.koditoolbox",
   "repo_name": "Kodi Toolbox Repository",
-  "repo_version": "1.0.0",
+  "repo_version": "1.1.0",
   "author": "BMKoscak",
   "github_user": "BMKoscak",
   "github_repo": "kodi-toolbox",
-  "base_url": "https://bmkoscak.github.io/kodi-toolbox",
-  "summary": "Essential Kodi 19-21+ utilities, media tools, and Afterglow-ready addons",
-  "description": "A lightweight, pure-Python Kodi 19-21+ repository featuring What to Watch Randomizer, Quick Settings Backup & Restore (with Afterglow skin support), Per-Show Audio & Subtitle Memory, Network & Cache Tuner, Public Feeds & Archive Browser, and Fast In-Kodi Web & Video Browser."
+  "base_url": "https://thebenn.me/kodi-toolbox",
+  "site_url": "https://thebenn.me/kodi-toolbox",
+  "source_url": "https://github.com/BMKoscak/kodi-toolbox",
+  "summary": "7 fast, zero-bloat Kodi 19-22 add-ons for LibreELEC, Android TV, PC, and the Afterglow skin",
+  "description": "A lightweight, pure-Python Kodi 19-22 repository featuring What to Watch Randomizer, Quick Settings Backup & Restore (with Afterglow skin snapshots), Per-Show Audio & Subtitle Memory, Network & Cache Tuner, Storage & Thumbnail Cleaner, Public Feeds & Archive Browser, and Fast In-Kodi Web & Video Browser."
 }

@@ -120,6 +120,51 @@ def _add_from_library(dialog) -> None:
         edit_show_rule(titles[idx])
 
 
+def _apply_quick_preset(dialog) -> None:
+    presets = [
+        ("Anime (Japanese Audio + English Full Subs)", "jpn", "eng", "full"),
+        ("Original Foreign (No Audio Override + English Full Subs)", "", "eng", "full"),
+        ("English + Forced Signs Only", "eng", "eng", "forced"),
+        ("English + Subtitles Off", "eng", "", "off"),
+    ]
+    p_idx = dialog.select("Choose Quick Preset", [p[0] for p in presets])
+    if p_idx < 0:
+        return
+    name = dialog.input("Enter TV Show Title for Preset")
+    if not name:
+        return
+    _, a_lang, s_lang, s_mode = presets[p_idx]
+    key = track_manager.normalize_show_key(name)
+    track_manager.upsert_rule(key, name, audio_lang=a_lang, subtitle_lang=s_lang, subtitle_mode=s_mode)
+    dialog.ok("Preset Applied", f"{name}\nAudio: {a_lang or 'auto'} · Sub: {s_mode} ({s_lang or 'none'})")
+
+
+def _export_import_rules(dialog) -> None:
+    import os
+    import xbmcgui as _xg
+    action = dialog.select("Export / Import Rules JSON", ["Export rules.json to folder", "Import rules.json from file"])
+    if action == 0:
+        dest_dir = dialog.browse(3, "Choose export folder", "files")
+        if not dest_dir:
+            return
+        rules = track_manager.load_rules()
+        out_path = os.path.join(dest_dir, "autosubaudio-rules.json")
+        track_manager.save_rules(rules, out_path)
+        dialog.ok("Export Complete", f"Exported {len(rules)} rules to:\n{out_path}")
+    elif action == 1:
+        src_file = dialog.browse(1, "Select rules JSON file", "files", ".json")
+        if not src_file:
+            return
+        imported = track_manager.load_rules(src_file)
+        if not imported:
+            dialog.ok("Import Failed", "No valid rules found in that JSON file.")
+            return
+        merged = track_manager.load_rules()
+        merged.update(imported)
+        track_manager.save_rules(merged)
+        dialog.ok("Import Complete", f"Imported {len(imported)} rules (total: {len(merged)}).")
+
+
 def run_main_menu() -> None:
     addon = xbmcaddon.Addon()
     dialog = xbmcgui.Dialog()
@@ -127,6 +172,8 @@ def run_main_menu() -> None:
         "View / Edit Saved Show Rules",
         "Add Rule from Library TV Shows",
         "Add Rule by Show Name",
+        "Apply Quick Preset (Anime / Foreign / Forced)",
+        "Export / Import Rules JSON",
         "Clear All Saved Rules",
         "Addon Settings",
     ]
@@ -140,8 +187,12 @@ def run_main_menu() -> None:
         if name:
             edit_show_rule(name)
     elif idx == 3:
+        _apply_quick_preset(dialog)
+    elif idx == 4:
+        _export_import_rules(dialog)
+    elif idx == 5:
         if dialog.yesno("Clear All Rules", "Delete all saved per-show audio & subtitle rules?"):
             track_manager.save_rules({})
             dialog.ok("Cleared", "All per-show rules have been cleared.")
-    elif idx == 4:
+    elif idx == 6:
         addon.openSettings()

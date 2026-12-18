@@ -8,6 +8,7 @@ each zip, and emits a Kodi-File-Manager-compatible dist/index.html + .nojekyll.
 """
 
 import argparse
+import datetime
 import hashlib
 import html
 import json
@@ -19,6 +20,7 @@ import zipfile
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(ROOT_DIR, "repo_config.json")
 ADDONS_DIR = os.path.join(ROOT_DIR, "addons")
+DOCS_DIR = os.path.join(ROOT_DIR, "docs")
 DIST_DIR = os.path.join(ROOT_DIR, "dist")
 
 EXCLUDED_DIRS = {"__pycache__", ".git", ".pytest_cache"}
@@ -151,29 +153,109 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
     repo_version = config["repo_version"]
     repo_name = config["repo_name"]
     repo_zip = f"{repo_id}-{repo_version}.zip"
+    source_url = config.get("source_url", "https://github.com/BMKoscak/kodi-toolbox").rstrip("/")
+    canonical_base = base_url.rstrip("/")
 
-    rows = []
-    for meta in addons_meta:
-        rows.append(
-            "        <tr>\n"
-            f"          <td><code>{html.escape(meta['id'])}</code></td>\n"
-            f"          <td><strong>{html.escape(meta['name'])}</strong></td>\n"
-            f"          <td><span class=\"badge\">{html.escape(meta['provides'])}</span></td>\n"
-            f"          <td><code>v{html.escape(meta['version'])}</code></td>\n"
-            f"          <td>{html.escape(meta['summary'])}</td>\n"
-            "        </tr>"
+    utility_addons = [m for m in addons_meta if m["id"] != repo_id]
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "name": repo_name,
+                "alternateName": [repo_id, "Kodi Toolbox"],
+                "description": config.get("description", config.get("summary", "")),
+                "applicationCategory": "MultimediaApplication",
+                "applicationSubCategory": "Kodi Add-on Repository",
+                "operatingSystem": "Kodi 19, Kodi 20, Kodi 21, Kodi 22, LibreELEC, CoreELEC, Android TV, Windows, macOS, Linux",
+                "softwareVersion": repo_version,
+                "license": "https://opensource.org/licenses/MIT",
+                "url": canonical_base + "/",
+                "installUrl": f"{canonical_base}/{repo_zip}",
+                "codeRepository": source_url,
+                "image": f"{canonical_base}/social-preview.png",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                "author": {"@type": "Person", "name": config.get("author", "BMKoscak"), "url": "https://github.com/BMKoscak"},
+            },
+            {
+                "@type": "ItemList",
+                "name": "Included Kodi Add-ons",
+                "numberOfItems": len(utility_addons),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": idx + 1,
+                        "name": m["name"],
+                        "description": m["summary"],
+                        "url": f"{canonical_base}/#addons",
+                    }
+                    for idx, m in enumerate(utility_addons)
+                ],
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "Which Kodi versions does Kodi Toolbox support?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Kodi 19 Matrix, Kodi 20 Nexus, Kodi 21 Omega, and Kodi 22 Piers across LibreELEC, CoreELEC, Android TV, Fire TV, Nvidia Shield, Windows, macOS, and Linux using pure Python 3 stdlib.",
+                        },
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "How do I install Kodi Toolbox on LibreELEC or Fire TV without a USB stick?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"Add {canonical_base}/ in Kodi Settings -> File Manager -> Add source, then go to Add-ons -> Install from zip file and select {repo_zip}.",
+                        },
+                    },
+                ],
+            },
+        ],
+    }
+
+    cards_html = []
+    for meta in utility_addons:
+        cards_html.append(
+            "        <article class=\"addon-card\">\n"
+            f"          <div class=\"addon-top\"><span class=\"badge\">{html.escape(meta['provides'].upper())}</span><code>v{html.escape(meta['version'])}</code></div>\n"
+            f"          <h3>{html.escape(meta['name'])}</h3>\n"
+            f"          <p class=\"mono-id\">{html.escape(meta['id'])}</p>\n"
+            f"          <p class=\"addon-desc\">{html.escape(meta['summary'])}</p>\n"
+            "        </article>"
         )
-    rows_html = "\n".join(rows)
+    cards_block = "\n".join(cards_html)
 
-    # IMPORTANT: Keep plain <a href="repository...zip">repository...zip</a> at the top
-    # with no nested HTML tags inside <a> so Kodi's CHTTPDirectory File Manager
-    # lists and installs the repository zip directly.
+    # IMPORTANT: Keep plain <a class="repo-zip" href="repository...zip">repository...zip</a>
+    # with no nested HTML tags inside <a>, and avoid any other relative file links
+    # so Kodi's CHTTPDirectory File Manager lists and installs the repository zip cleanly.
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{html.escape(repo_name)}</title>
+  <title>{html.escape(repo_name)} — 7 Fast, Zero-Bloat Add-ons for Kodi 19–22, LibreELEC &amp; Afterglow</title>
+  <meta name="description" content="{html.escape(config.get('description', ''))}">
+  <meta name="keywords" content="Kodi repository, Kodi addons, Kodi 21 Omega addons, Kodi 20 Nexus addons, LibreELEC addons, Afterglow Kodi skin, Kodi backup addon, Kodi cache tuner, Kodi thumbnail cleaner, Kodi randomizer, Kodi web browser, Kodi public feeds">
+  <meta name="author" content="{html.escape(config.get('author', 'BMKoscak'))}">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="canonical" href="{html.escape(canonical_base)}/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{html.escape(repo_name)}">
+  <meta property="og:url" content="{html.escape(canonical_base)}/">
+  <meta property="og:title" content="{html.escape(repo_name)} — Kodi 19–22 &amp; Afterglow Companion Suite">
+  <meta property="og:description" content="{html.escape(config.get('summary', ''))}">
+  <meta property="og:image" content="{html.escape(canonical_base)}/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{html.escape(repo_name)}">
+  <meta name="twitter:description" content="{html.escape(config.get('summary', ''))}">
+  <meta name="twitter:image" content="{html.escape(canonical_base)}/social-preview.png">
+  <script type="application/ld+json">{json.dumps(json_ld)}</script>
   <style>
     :root {{
       --bg: #0A0A0A;
@@ -181,126 +263,189 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
       --panel2: #1A1918;
       --text: #F2F0EC;
       --muted: #A6A29B;
+      --dim: #7F7B74;
       --accent: #FF6A3D;
-      --line: rgba(255,255,255,0.12);
+      --line: rgba(255,255,255,0.10);
     }}
+    * {{ box-sizing: border-box; }}
     body {{
       margin: 0;
-      padding: 40px 20px;
-      background: var(--bg);
+      padding: 0 20px 64px;
+      background: radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%), var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55;
+      font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
     }}
-    .wrap {{
-      max-width: 960px;
-      margin: 0 auto;
+    .wrap {{ max-width: 1040px; margin: 0 auto; }}
+    header.nav {{
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; padding: 22px 0; border-bottom: 1px solid var(--line); margin-bottom: 38px;
     }}
-    .bar {{
-      width: 96px;
-      height: 4px;
-      background: var(--accent);
-      margin-bottom: 16px;
-      border-radius: 2px;
+    .brand {{ font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }}
+    .brand span {{ color: var(--accent); }}
+    .nav-links {{ display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }}
+    .nav-links a {{ color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 500; }}
+    .nav-links a:hover {{ color: var(--text); }}
+    .moods {{ display: flex; gap: 8px; align-items: center; }}
+    .mood-btn {{
+      width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
+      cursor: pointer; padding: 0; transition: transform .15s;
     }}
-    h1 {{
-      margin: 0 0 8px;
-      font-size: 2rem;
+    .mood-btn:hover {{ transform: scale(1.18); }}
+    .hero {{ margin-bottom: 36px; }}
+    .ticket {{
+      display: inline-block; background: var(--panel2); border: 1px solid var(--line);
+      color: var(--text); padding: 4px 12px; border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; margin-bottom: 14px;
     }}
-    p.sub {{
-      color: var(--muted);
-      margin: 0 0 28px;
-    }}
+    .ticket i {{ display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 8px; }}
+    h1 {{ margin: 0 0 12px; font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; }}
+    h1 span {{ color: var(--accent); }}
+    p.lead {{ color: var(--muted); font-size: 1.1rem; max-width: 740px; margin: 0 0 24px; }}
     .card {{
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 24px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+      padding: 24px 26px; margin-bottom: 26px;
     }}
+    .source-box {{
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 14px 0 18px;
+    }}
+    .source-box code {{ background: transparent; padding: 0; font-size: 0.96rem; color: var(--accent); }}
+    .btn-copy {{
+      background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+      padding: 7px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }}
+    .btn-copy:hover {{ border-color: var(--accent); }}
     a.repo-zip {{
-      display: inline-block;
-      background: var(--accent);
-      color: #0A0A0A;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: inline-block; background: var(--accent); color: #0A0A0A; font-weight: 700;
+      text-decoration: none; padding: 11px 20px; border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem;
     }}
     code {{
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--panel2);
-      padding: 2px 6px;
-      border-radius: 6px;
-      color: var(--text);
+      background: var(--panel2); padding: 2px 6px; border-radius: 6px; color: var(--text);
     }}
+    .grid {{
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px;
+    }}
+    .addon-card {{
+      background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    }}
+    .addon-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }}
+    .addon-card h3 {{ margin: 0 0 4px; font-size: 1.08rem; }}
+    .mono-id {{ margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; color: var(--dim); }}
+    .addon-desc {{ margin: 0; color: var(--muted); font-size: 0.92rem; }}
     .badge {{
-      display: inline-block;
-      border: 1px solid var(--line);
-      background: var(--panel2);
-      color: var(--accent);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      display: inline-block; border: 1px solid var(--line); background: var(--bg);
+      color: var(--accent); padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }}
-    table {{
-      width: 100%;
-      border-collapse: collapse;
-    }}
-    th, td {{
-      text-align: left;
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }}
-    th {{
-      color: var(--muted);
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }}
+    details {{ border-top: 1px solid var(--line); padding: 12px 0; }}
+    details summary {{ cursor: pointer; font-weight: 600; }}
+    details p {{ color: var(--muted); margin: 8px 0 0; }}
+    footer {{ text-align: center; color: var(--dim); font-size: 0.88rem; margin-top: 40px; }}
+    footer a {{ color: var(--muted); }}
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="bar"></div>
-    <h1>{html.escape(repo_name)}</h1>
-    <p class="sub">{html.escape(config.get("summary", ""))} · Kodi 19–21+ · Afterglow Ready</p>
+    <header class="nav">
+      <div class="brand">kodi toolbox<span>.</span></div>
+      <nav class="nav-links">
+        <a href="#install">Install</a>
+        <a href="#addons">Add-ons (7)</a>
+        <a href="#faq">FAQ</a>
+        <a href="{html.escape(source_url)}">GitHub</a>
+        <a href="https://github.com/BMKoscak/afterglow">Afterglow Skin</a>
+      </nav>
+      <div class="moods" title="Preview Afterglow accent moods">
+        <button class="mood-btn" style="background:#FF6A3D" onclick="setAccent('#FF6A3D')" aria-label="Ember"></button>
+        <button class="mood-btn" style="background:#5B8CFF" onclick="setAccent('#5B8CFF')" aria-label="Signal"></button>
+        <button class="mood-btn" style="background:#FFB23D" onclick="setAccent('#FFB23D')" aria-label="Sodium"></button>
+        <button class="mood-btn" style="background:#3DDC97" onclick="setAccent('#3DDC97')" aria-label="Mint"></button>
+        <button class="mood-btn" style="background:#FF5A78" onclick="setAccent('#FF5A78')" aria-label="Rose"></button>
+      </div>
+    </header>
 
-    <div class="card">
-      <h2>Repository Zip (Kodi File Manager Source)</h2>
-      <p>Download or add <code>{html.escape(base_url)}/</code> in <strong>Kodi → Settings → File Manager → Add source</strong>:</p>
+    <section class="hero">
+      <div class="ticket"><i></i>KODI 19–22 · ZERO EXTERNAL DEPENDENCIES · v{html.escape(repo_version)}</div>
+      <h1>{html.escape(repo_name)}<span>.</span></h1>
+      <p class="lead">{html.escape(config.get("description", ""))}</p>
+    </section>
+
+    <section id="install" class="card">
+      <h2>Install in Kodi &amp; Afterglow (60 Seconds)</h2>
+      <div class="source-box">
+        <code id="source-url">{html.escape(canonical_base)}/</code>
+        <button class="btn-copy" onclick="copyUrl()">Copy Source URL</button>
+      </div>
+      <p>Direct repository zip (for Kodi File Manager or manual install):</p>
       <p><a class="repo-zip" href="{html.escape(repo_zip)}">{html.escape(repo_zip)}</a></p>
       <ol>
-        <li>In Kodi, go to <strong>Settings → File Manager → Add source</strong> and enter <code>{html.escape(base_url)}/</code>.</li>
-        <li>Open <strong>Add-ons → Install from zip file</strong>, pick the source, and select <code>{html.escape(repo_zip)}</code>.</li>
-        <li>Open <strong>Install from repository → {html.escape(repo_name)}</strong> and install any addon below.</li>
+        <li>Open Kodi → <strong>Settings → File Manager → Add source</strong> and enter <code>{html.escape(canonical_base)}/</code>.</li>
+        <li>Open <strong>Add-ons → Install from zip file</strong> (in Afterglow: <strong>Home → Add-ons → Install from zip</strong>) and select <code>{html.escape(repo_zip)}</code>.</li>
+        <li>Open <strong>Install from repository → {html.escape(repo_name)}</strong> and install any of the 7 add-ons below.</li>
       </ol>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>Included Add-ons</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Version</th>
-            <th>Summary</th>
-          </tr>
-        </thead>
-        <tbody>
-{rows_html}
-        </tbody>
-      </table>
-    </div>
+    <section id="addons" class="card">
+      <h2>Included Add-ons ({len(utility_addons)})</h2>
+      <div class="grid">
+{cards_block}
+      </div>
+    </section>
+
+    <section id="faq" class="card">
+      <h2>Quick FAQ</h2>
+      <details open>
+        <summary>Does this work on LibreELEC, Raspberry Pi, Fire TV, and Nvidia Shield?</summary>
+        <p>Yes. Every add-on uses pure Python 3 stdlib and built-in Kodi modules—zero pip dependencies or native binaries required.</p>
+      </details>
+      <details>
+        <summary>How does it pair with the Afterglow skin?</summary>
+        <p>Every add-on ships 256×256 Late Show icons, 1280×720 fanart backdrops for Afterglow's Add-on Hub, Poster/Hero metadata for Public Feeds, compact dialogs for DialogConfirm, and 1-click Afterglow Theme &amp; Keymap snapshots in Quick Backup.</p>
+      </details>
+      <details>
+        <summary>How does Storage &amp; Thumbnail Cleaner protect Textures13.db?</summary>
+        <p>It opens <code>Textures13.db</code> in read-only SQLite mode so Kodi never hits database locks, previews exact byte savings, and keeps active <code>kodi.log</code> files intact.</p>
+      </details>
+    </section>
+
+    <footer>
+      MIT License · Built by <a href="https://github.com/BMKoscak">BMKoscak</a> · <a href="{html.escape(source_url)}">Source on GitHub</a>
+    </footer>
   </div>
+  <script>
+    function setAccent(hex) {{ document.documentElement.style.setProperty('--accent', hex); }}
+    function copyUrl() {{
+      var txt = document.getElementById('source-url').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    }}
+  </script>
 </body>
 </html>
 """
+
+
+def render_sitemap_xml(base_url: str) -> str:
+    today = datetime.date.today().isoformat()
+    clean = base_url.rstrip("/")
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{html.escape(clean)}/</loc>\n"
+        f"    <lastmod>{today}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+
+
+def render_robots_txt(base_url: str) -> str:
+    clean = base_url.rstrip("/")
+    return f"User-agent: *\nAllow: /\n\nSitemap: {clean}/sitemap.xml\n"
 
 
 def build_repository(
@@ -367,10 +512,21 @@ def build_repository(
     with open(md5_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(md5_hex)
 
-    # Render dist/index.html
+    # Render dist/index.html, sitemap.xml, robots.txt, and social-preview.png
     index_html = render_index_html(config, resolved_url, addons_meta)
     with open(os.path.join(dist_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(index_html)
+    with open(os.path.join(dist_dir, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(render_sitemap_xml(resolved_url))
+    with open(os.path.join(dist_dir, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(render_robots_txt(resolved_url))
+
+    social_src = os.path.join(DOCS_DIR, "social-preview.png")
+    if os.path.isfile(social_src):
+        shutil.copy2(social_src, os.path.join(dist_dir, "social-preview.png"))
+    repo_icon = os.path.join(addons_dir, config["repo_id"], "icon.png")
+    if os.path.isfile(repo_icon):
+        shutil.copy2(repo_icon, os.path.join(dist_dir, "icon.png"))
 
     return {
         "base_url": resolved_url,

@@ -32,6 +32,7 @@ ADDON_SPECS = {
     "netcachetuner": {"glyph": "gauge", "tint": (255, 138, 84)},
     "publicfeeds": {"glyph": "archive_reel", "tint": (255, 106, 61)},
     "fastbrowser": {"glyph": "globe_play", "tint": (255, 118, 70)},
+    "kodicleaner": {"glyph": "broom_spark", "tint": (255, 114, 66)},
 }
 
 
@@ -278,6 +279,17 @@ def _draw_glyph(c: Canvas, glyph: str, accent) -> None:
         c.fill_circle(164, 164, 30, BG_PANEL, 1.0)
         c.fill_circle(164, 164, 24, accent, 1.0)
         c.fill_triangle((156, 152), (156, 176), (178, 164), BG_OUTER, 1.0)
+    elif glyph == "broom_spark":
+        # Storage layers + sweep spark
+        c.stroke_rounded_rect(64, 72, 170, 114, 12, 7, FG_IVORY, 1.0)
+        c.stroke_rounded_rect(64, 128, 170, 170, 12, 7, FG_MUTED, 0.9)
+        c.fill_circle(88, 93, 7, accent, 1.0)
+        c.fill_circle(88, 149, 7, FG_IVORY, 1.0)
+        # Sparkle / sweep badge
+        c.fill_circle(176, 166, 26, BG_PANEL, 1.0)
+        c.fill_circle(176, 166, 20, accent, 1.0)
+        c.draw_segment(176, 154, 176, 178, 5, BG_OUTER, 1.0)
+        c.draw_segment(164, 166, 188, 166, 5, BG_OUTER, 1.0)
 
 
 def generate_icon(path: str, glyph: str, accent=ACCENT) -> None:
@@ -359,6 +371,7 @@ def generate_all(if_missing: bool = False) -> list:
         "script.netcachetuner",
         "plugin.video.publicfeeds",
         "plugin.video.fastbrowser",
+        "script.kodicleaner",
     ]:
         if all(t[0] != folder for t in targets):
             short = folder.split(".")[-1]

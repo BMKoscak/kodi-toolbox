@@ -441,3 +441,38 @@ def inspect_url(url: str, timeout: int = 12) -> dict:
     if handoff and handoff not in result["handoffs"]:
         result["handoffs"].insert(0, handoff)
     return result
+
+
+def parse_hls_master_variants(m3u8_text: str, master_url: str) -> list:
+    """Parse #EXT-X-STREAM-INF entries into sorted quality variant dicts."""
+    variants = []
+    lines = [ln.strip() for ln in m3u8_text.splitlines() if ln.strip()]
+    i = 0
+    while i < len(lines):
+        if lines[i].startswith("#EXT-X-STREAM-INF:"):
+            attrs = lines[i][len("#EXT-X-STREAM-INF:"):]
+            bw_m = re.search(r"BANDWIDTH=(\d+)", attrs)
+            res_m = re.search(r"RESOLUTION=(\d+x\d+)", attrs)
+            bw = int(bw_m.group(1)) if bw_m else 0
+            res = res_m.group(1) if res_m else ""
+            if i + 1 < len(lines) and not lines[i + 1].startswith("#"):
+                v_url = urllib.parse.urljoin(master_url, lines[i + 1])
+                height = res.split("x")[1] + "p" if "x" in res else "Auto"
+                mbps = f"{bw / 1_000_000:.1f} Mbps" if bw else ""
+                label = f"{height} ({mbps})" if mbps else height
+                variants.append({"label": label, "url": v_url, "bandwidth": bw, "resolution": res})
+                i += 2
+                continue
+        i += 1
+    variants.sort(key=lambda v: v["bandwidth"], reverse=True)
+    return variants
+
+
+def fetch_hls_variants(m3u8_url: str, referer: str = "", timeout: int = 10) -> list:
+    req = urllib.request.Request(
+        m3u8_url.split("|", 1)[0],
+        headers={"User-Agent": USER_AGENT, **({"Referer": referer} if referer else {})},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        text = resp.read(512 * 1024).decode("utf-8", errors="replace")
+    return parse_hls_master_variants(text, m3u8_url.split("|", 1)[0])
