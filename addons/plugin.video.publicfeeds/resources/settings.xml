@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="General">
+    <setting id="items_per_page" type="enum" label="Items per page" values="15|25|50|75" default="1"/>
+    <setting id="prefer_mp4" type="bool" label="Prefer MP4 streams when multiple formats exist" default="true"/>
+    <setting id="request_timeout" type="enum" label="Network timeout (seconds)" values="10|15|20|30" default="1"/>
+  </category>
+</settings>

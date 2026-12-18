@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.fastbrowser" name="Fast In-Kodi Web &amp; Video Browser" version="1.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Fast in-Kodi Google/web search, HTML5/HLS/DASH stream extractor, and reader view</summary>
+    <description lang="en_GB">Search the web (via Google Custom Search API, DuckDuckGo Lite, or SearXNG), open URLs 100% inside Kodi, extract playable MP4/HLS/DASH video streams directly into Kodi's hardware player, hand off YouTube/Vimeo/Twitch/Archive links, read clean article text, and manage bookmarks.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

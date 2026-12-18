@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Backup Location">
+    <setting id="backup_dir" type="folder" label="Backup destination folder (local or SMB/NFS)" default=""/>
+    <setting id="max_backups" type="enum" label="Maximum backups to keep" values="3|5|10|20" default="1"/>
+  </category>
+  <category label="What to Include">
+    <setting id="include_keymaps" type="bool" label="Include Keymaps" default="true"/>
+    <setting id="include_sources" type="bool" label="Include Sources, AdvancedSettings &amp; Favourites" default="true"/>
+    <setting id="include_skin_settings" type="bool" label="Include Skin &amp; Afterglow Settings" default="true"/>
+    <setting id="include_guisettings" type="bool" label="Include Kodi GUI Settings &amp; Profiles" default="true"/>
+    <setting id="include_addon_data" type="bool" label="Include Addon Data (skips caches &amp; thumbnails)" default="true"/>
+    <setting id="include_addons_manifest" type="bool" label="Include Installed Add-ons Manifest" default="true"/>
+    <setting id="include_passwords" type="bool" label="Include Network Passwords (passwords.xml)" default="false"/>
+  </category>
+</settings>

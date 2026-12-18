@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.netcachetuner" name="Network &amp; Cache Tuner" version="1.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Benchmark HTTP &amp; NAS throughput and apply safe Kodi buffer cache settings</summary>
+    <description lang="en_GB">Tests real throughput to your HTTP/CDN streams and local SMB/NFS NAS shares, checks available device RAM, and recommends safe video cache settings. Applies directly via Kodi 21+ JSON-RPC settings or merges non-destructively into advancedsettings.xml for Kodi 19/20.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

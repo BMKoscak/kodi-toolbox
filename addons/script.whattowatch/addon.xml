@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.whattowatch" name="What to Watch Randomizer" version="1.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Spin a random unwatched movie, next episode, marathon, favourite, or Live TV channel</summary>
+    <description lang="en_GB">Beat choice paralysis in Kodi. Filter movies or shows by genre, runtime, rating, or decade, queue a sitcom mini-marathon, spin your Kodi favourites, or pick a random PVR channel. Designed for clean display in the Afterglow skin.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="service.autosubaudio" name="Per-Show Audio &amp; Subtitle Memory" version="1.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.ui.contextitem" library="context.py">
+    <menu id="kodi.core.main">
+      <item library="context.py">
+        <label>Audio &amp; Subtitle Memory...</label>
+        <visible>String.IsEqual(ListItem.DBType,tvshow) | String.IsEqual(ListItem.DBType,season) | String.IsEqual(ListItem.DBType,episode)</visible>
+      </item>
+    </menu>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Automatically remembers your preferred audio &amp; subtitle language per TV show</summary>
+    <description lang="en_GB">Great for anime vs. live-action shows. Automatically learns when you switch audio or subtitle tracks during an episode and reapplies your preference on future episodes—works with Library shows, SMB/NFS folders, and video addons. Includes manual per-show rules via Programs or the context menu.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

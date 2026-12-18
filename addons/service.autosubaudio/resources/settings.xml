@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="General">
+    <setting id="enable_service" type="bool" label="Enable Per-Show Audio &amp; Subtitle Memory" default="true"/>
+    <setting id="auto_learn" type="bool" label="Auto-learn when changing audio/subtitles during playback" default="true"/>
+    <setting id="show_notifications" type="bool" label="Show notification when applying or saving rules" default="true"/>
+    <setting id="prefer_forced_when_matching_audio" type="bool" label="Prefer forced subs when audio matches" default="false"/>
+  </category>
+</settings>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Benchmark &amp; Safety">
+    <setting id="http_test_url" type="text" label="HTTP benchmark test URL (25 MB chunk)" default="https://speed.cloudflare.com/__down?bytes=26214400"/>
+    <setting id="test_duration_cap_sec" type="enum" label="Max benchmark duration (seconds)" values="6|10|12|20" default="2"/>
+    <setting id="max_ram_percent" type="enum" label="Max free RAM % for cache" values="10|15|20|25|30" default="2"/>
+  </category>
+</settings>

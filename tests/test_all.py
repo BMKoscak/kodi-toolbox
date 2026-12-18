@@ -1,0 +1,422 @@
+# -*- coding: utf-8 -*-
+"""Comprehensive test suite for Kodi Toolbox Repository & all 6 addons."""
+
+import hashlib
+import importlib.util
+import json
+import os
+import py_compile
+import struct
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ADDONS_DIR = os.path.join(ROOT_DIR, "addons")
+TOOLS_DIR = os.path.join(ROOT_DIR, "tools")
+
+sys.path.insert(0, os.path.join(ROOT_DIR, "tests"))
+import mock_kodi  # noqa: E402
+
+mock_kodi.install_mock_kodi()
+
+
+def load_addon_module(addon_id: str, rel_module_path: str, module_alias: str):
+    full_path = os.path.join(ADDONS_DIR, addon_id, *rel_module_path.split("/"))
+    spec = importlib.util.spec_from_file_location(module_alias, full_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_tool_module(name: str):
+    full_path = os.path.join(TOOLS_DIR, f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"tool_{name}", full_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestRepoStructureAndBuild(unittest.TestCase):
+    def test_all_python_and_xml_valid(self):
+        expected_addons = [
+            "repository.koditoolbox",
+            "script.whattowatch",
+            "script.quickbackup",
+            "service.autosubaudio",
+            "script.netcachetuner",
+            "plugin.video.publicfeeds",
+            "plugin.video.fastbrowser",
+        ]
+        for aid in expected_addons:
+            adir = os.path.join(ADDONS_DIR, aid)
+            self.assertTrue(os.path.isdir(adir), f"Missing addon dir: {aid}")
+            addon_xml = os.path.join(adir, "addon.xml")
+            self.assertTrue(os.path.isfile(addon_xml), f"Missing addon.xml in {aid}")
+            root = ET.parse(addon_xml).getroot()
+            self.assertEqual(root.attrib["id"], aid)
+
+            icon_path = os.path.join(adir, "icon.png")
+            fanart_path = os.path.join(adir, "fanart.png")
+            self.assertTrue(os.path.isfile(icon_path), f"Missing icon.png in {aid}")
+            self.assertTrue(os.path.isfile(fanart_path), f"Missing fanart.png in {aid}")
+
+            # Verify PNG magic + IHDR dimensions (256x256 icon, 1280x720 fanart)
+            with open(icon_path, "rb") as f:
+                hdr = f.read(24)
+            self.assertEqual(hdr[:8], b"\x89PNG\r\n\x1a\n")
+            w, h = struct.unpack(">II", hdr[16:24])
+            self.assertEqual((w, h), (256, 256))
+
+            with open(fanart_path, "rb") as f:
+                fhdr = f.read(24)
+            self.assertEqual(fhdr[:8], b"\x89PNG\r\n\x1a\n")
+            fw, fh = struct.unpack(">II", fhdr[16:24])
+            self.assertEqual((fw, fh), (1280, 720))
+
+        # Syntax check every .py file & parse every .xml file
+        for dirpath, _, filenames in os.walk(ROOT_DIR):
+            if any(skip in dirpath for skip in (".git", "dist", "__pycache__")):
+                continue
+            for fname in filenames:
+                full = os.path.join(dirpath, fname)
+                if fname.endswith(".py"):
+                    py_compile.compile(full, doraise=True)
+                elif fname.endswith(".xml"):
+                    ET.parse(full)
+
+    def test_build_repo_outputs(self):
+        build_repo = load_tool_module("build_repo")
+        with tempfile.TemporaryDirectory() as tmp:
+            dist_dir = os.path.join(tmp, "dist")
+            addons_copy = os.path.join(tmp, "addons")
+            import shutil
+
+            shutil.copytree(ADDONS_DIR, addons_copy)
+            res = build_repo.build_repository(
+                config_path=os.path.join(ROOT_DIR, "repo_config.json"),
+                addons_dir=addons_copy,
+                dist_dir=dist_dir,
+                github_repo="exampleuser/kodi-addon-repo",
+            )
+            self.assertEqual(res["addon_count"], 7)
+            self.assertEqual(res["base_url"], "https://exampleuser.github.io/kodi-addon-repo")
+
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, ".nojekyll")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-1.0.0.zip")))
+
+            addons_xml_path = os.path.join(dist_dir, "zips", "addons.xml")
+            md5_path = os.path.join(dist_dir, "zips", "addons.xml.md5")
+            with open(addons_xml_path, "rb") as f:
+                xml_bytes = f.read()
+            with open(md5_path, "r", encoding="utf-8") as f:
+                md5_text = f.read()
+            self.assertEqual(len(md5_text), 32)
+            self.assertEqual(md5_text, hashlib.md5(xml_bytes).hexdigest())
+
+            # Check index.html has plain Kodi CHTTPDirectory-compatible <a> link
+            with open(os.path.join(dist_dir, "index.html"), "r", encoding="utf-8") as f:
+                html_str = f.read()
+            self.assertIn('href="repository.koditoolbox-1.0.0.zip">repository.koditoolbox-1.0.0.zip</a>', html_str)
+
+            # Check zip POSIX paths and copied assets
+            for aid in res["addons"]:
+                zdir = os.path.join(dist_dir, "zips", aid)
+                self.assertTrue(os.path.isfile(os.path.join(zdir, "addon.xml")))
+                self.assertTrue(os.path.isfile(os.path.join(zdir, "icon.png")))
+                self.assertTrue(os.path.isfile(os.path.join(zdir, "fanart.png")))
+                zpath = os.path.join(zdir, f"{aid}-1.0.0.zip")
+                self.assertTrue(os.path.isfile(zpath))
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    names = zf.namelist()
+                    self.assertTrue(all(n.startswith(f"{aid}/") for n in names))
+                    self.assertTrue(all("\\" not in n for n in names))
+
+
+class TestWhatToWatch(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_addon_module("script.whattowatch", "resources/lib/randomizer.py", "wtw_rand")
+
+    def test_filter_and_next_unwatched(self):
+        movies = [
+            {"title": "Short Sci-Fi", "year": 1995, "runtime": 5100, "rating": 7.8, "genre": ["Sci-Fi"], "playcount": 0},
+            {"title": "Long Drama", "year": 2015, "runtime": 9600, "rating": 8.5, "genre": ["Drama"], "playcount": 0},
+            {"title": "Watched Sci-Fi", "year": 1998, "runtime": 4800, "rating": 8.0, "genre": ["Sci-Fi"], "playcount": 1},
+        ]
+        filtered = self.mod.filter_items(movies, genre="sci-fi", max_minutes=90, min_rating=7.0, decade=1990, unwatched_only=True)
+        self.assertEqual([m["title"] for m in filtered], ["Short Sci-Fi"])
+
+        episodes = [
+            {"tvshowid": 1, "showtitle": "ShowA", "season": 0, "episode": 1, "playcount": 0, "title": "Special"},
+            {"tvshowid": 1, "showtitle": "ShowA", "season": 1, "episode": 2, "playcount": 0, "title": "Ep2"},
+            {"tvshowid": 1, "showtitle": "ShowA", "season": 1, "episode": 1, "playcount": 1, "title": "Ep1"},
+            {"tvshowid": 2, "showtitle": "ShowB", "season": 2, "episode": 1, "playcount": 0, "title": "S2E1"},
+            {"tvshowid": 2, "showtitle": "ShowB", "season": 1, "episode": 3, "playcount": 0, "title": "S1E3"},
+        ]
+        nxt = self.mod.get_next_unwatched_episodes(episodes)
+        picks = {e["showtitle"]: e["title"] for e in nxt}
+        self.assertEqual(picks, {"ShowA": "Ep2", "ShowB": "S1E3"})
+        marathon = self.mod.build_marathon_queue(episodes, count=2, show_title="ShowB")
+        self.assertEqual(len(marathon), 2)
+
+
+class TestQuickBackup(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_addon_module("script.quickbackup", "resources/lib/backup_engine.py", "qb_engine")
+
+    def test_backup_excludes_thumbnails_includes_afterglow_and_blocks_zip_slip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            userdata = os.path.join(tmp, "userdata")
+            backups = os.path.join(tmp, "backups")
+            os.makedirs(os.path.join(userdata, "keymaps"))
+            os.makedirs(os.path.join(userdata, "Thumbnails"))
+            os.makedirs(os.path.join(userdata, "addon_data", "skin.afterglow"))
+            os.makedirs(os.path.join(userdata, "addon_data", "plugin.example", "cache"))
+
+            with open(os.path.join(userdata, "keymaps", "remote.xml"), "w", encoding="utf-8") as f:
+                f.write("<keymap/>")
+            with open(os.path.join(userdata, "sources.xml"), "w", encoding="utf-8") as f:
+                f.write("<sources/>")
+            with open(os.path.join(userdata, "Thumbnails", "huge.jpg"), "wb") as f:
+                f.write(b"JUNK")
+            with open(os.path.join(userdata, "addon_data", "skin.afterglow", "settings.xml"), "w", encoding="utf-8") as f:
+                f.write("<settings><setting id='accent'>Signal</setting></settings>")
+            with open(os.path.join(userdata, "addon_data", "plugin.example", "cache", "tmp.bin"), "wb") as f:
+                f.write(b"CACHE")
+
+            res = self.mod.create_backup(
+                userdata_dir=userdata,
+                dest_dir=backups,
+                options={
+                    "include_keymaps": True,
+                    "include_sources": True,
+                    "include_skin_settings": True,
+                    "include_addon_data": False,
+                    "include_passwords": False,
+                    "include_guisettings": False,
+                    "include_addons_manifest": True,
+                },
+                max_backups=3,
+                installed_addons=[{"addonid": "skin.afterglow", "version": "1.5.0"}],
+            )
+            self.assertTrue(res["manifest"]["afterglow_detected"])
+
+            with zipfile.ZipFile(res["dest_path"], "r") as zf:
+                names = zf.namelist()
+                self.assertIn("userdata/keymaps/remote.xml", names)
+                self.assertIn("userdata/addon_data/skin.afterglow/settings.xml", names)
+                self.assertFalse(any("Thumbnails" in n or "huge.jpg" in n for n in names))
+                self.assertFalse(any("tmp.bin" in n for n in names))
+
+            # Test restore to fresh directory
+            restore_target = os.path.join(tmp, "restored")
+            os.makedirs(restore_target)
+            r_res = self.mod.restore_backup(res["dest_path"], restore_target)
+            self.assertGreaterEqual(r_res["restored_count"], 3)
+            self.assertTrue(os.path.isfile(os.path.join(restore_target, "addon_data", "skin.afterglow", "settings.xml")))
+
+            # Test zip-slip detection
+            bad_zip = os.path.join(tmp, "evil.zip")
+            with zipfile.ZipFile(bad_zip, "w") as zf:
+                zf.writestr("userdata/../../evil.txt", "pwn")
+            with self.assertRaises(ValueError):
+                self.mod.restore_backup(bad_zip, restore_target)
+
+
+class TestAutoSubAudio(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_addon_module("service.autosubaudio", "resources/lib/track_manager.py", "asa_tm")
+
+    def test_show_key_and_stream_matching(self):
+        key, title = self.mod.derive_show_key({"type": "movie", "title": "Inception"})
+        self.assertIsNone(key)
+
+        key, title = self.mod.derive_show_key({}, "", "smb://nas/Anime/Attack.on.Titan.S01E04.1080p.mkv")
+        self.assertEqual(key, "attack on titan")
+        self.assertEqual(title, "Attack on Titan")
+
+        audio_streams = [
+            {"index": 0, "language": "en", "name": "English 5.1", "isdefault": True},
+            {"index": 1, "language": "ja", "name": "Japanese Commentary", "isdefault": False},
+            {"index": 2, "language": "jpn", "name": "Japanese Stereo", "isdefault": False},
+        ]
+        self.assertEqual(self.mod.select_best_audio_stream(audio_streams, {"audio_lang": "ja"}), 2)
+
+        sub_streams = [
+            {"index": 0, "language": "eng", "name": "English Signs/Songs", "isforced": True},
+            {"index": 1, "language": "eng", "name": "English Full", "isforced": False},
+        ]
+        self.assertEqual(
+            self.mod.select_best_subtitle_stream(sub_streams, {"subtitle_lang": "en", "subtitle_mode": "full"}),
+            {"enabled": True, "index": 1},
+        )
+        self.assertEqual(
+            self.mod.select_best_subtitle_stream(sub_streams, {"subtitle_lang": "en", "subtitle_mode": "forced"}),
+            {"enabled": True, "index": 0},
+        )
+        self.assertEqual(
+            self.mod.select_best_subtitle_stream(sub_streams, {"subtitle_mode": "off"}),
+            {"enabled": False, "index": None},
+        )
+
+
+class TestNetCacheTuner(unittest.TestCase):
+    def setUp(self):
+        self.mod = load_addon_module("script.netcachetuner", "resources/lib/cache_tuner.py", "nct_tuner")
+
+    def test_ram_budget_and_dual_kodi_writers(self):
+        self.assertEqual(self.mod.parse_memory_mb("2.0 GB"), 2048)
+        low_ram = self.mod.recommend_cache_profile(free_ram_mb=700, total_ram_mb=1024, measured_mbps=60.0, max_ram_percent=20)
+        self.assertLessEqual(low_ram["memorysize_mb"], 256)
+        self.assertGreaterEqual(low_ram["memorysize_mb"], 20)
+
+        high_ram = self.mod.recommend_cache_profile(free_ram_mb=6000, total_ram_mb=8192, measured_mbps=250.0, max_ram_percent=20)
+        self.assertEqual(high_ram["memorysize_mb"], 1024)
+        self.assertEqual(high_ram["chunksize"], 131072)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            xml_path = os.path.join(tmp, "advancedsettings.xml")
+            with open(xml_path, "w", encoding="utf-8") as f:
+                f.write("<advancedsettings><loglevel>1</loglevel></advancedsettings>")
+            self.mod.merge_advancedsettings_xml(xml_path, low_ram, make_backup=True)
+            self.assertTrue(os.path.isfile(xml_path + ".bak"))
+            root = ET.parse(xml_path).getroot()
+            self.assertEqual(root.find("loglevel").text, "1")
+            self.assertEqual(root.find("cache/buffermode").text, "1")
+
+        # Kodi 21+ payload coercion with enum options
+        meta = {
+            "filecache.memorysize": {"id": "filecache.memorysize", "options": [{"value": 20}, {"value": 64}, {"value": 128}]},
+            "filecache.readfactor": {"id": "filecache.readfactor", "value": 4.0},
+        }
+        payloads = dict(self.mod.build_kodi21_payloads(low_ram, meta))
+        self.assertEqual(payloads["filecache.memorysize"], 128)
+        self.assertIsInstance(payloads["filecache.readfactor"], float)
+
+
+class TestPublicFeeds(unittest.TestCase):
+    def setUp(self):
+        self.parser = load_addon_module("plugin.video.publicfeeds", "resources/lib/feed_parser.py", "pf_parser")
+        self.catalog = load_addon_module("plugin.video.publicfeeds", "resources/lib/catalog.py", "pf_cat")
+
+    def test_archive_rss_atom_m3u_and_custom_feeds(self):
+        arch_json = json.dumps(
+            {
+                "response": {
+                    "numFound": 1,
+                    "docs": [{"identifier": "night_of_the_living_dead", "title": "Night of the Living Dead", "year": 1968, "description": "<p>Classic</p>"}],
+                }
+            }
+        )
+        parsed = self.parser.parse_archive_search_json(arch_json)
+        self.assertEqual(parsed["items"][0]["year"], 1968)
+        self.assertEqual(parsed["items"][0]["plot"], "Classic")
+
+        meta_json = json.dumps(
+            {"files": [{"name": "movie.ogv", "length": "5700"}, {"name": "movie.mp4", "length": "5700"}]}
+        )
+        files = self.parser.parse_archive_metadata_json(meta_json, "night_of_the_living_dead", prefer_mp4=True)
+        self.assertTrue(files[0]["url"].endswith("movie.mp4"))
+
+        rss_xml = """<?xml version="1.0"?><rss version="2.0"><channel><item>
+        <title>Daily Show</title><description>News</description>
+        <enclosure url="https://example.org/ep1.mp4" type="video/mp4"/>
+        </item></channel></rss>"""
+        rss_items = self.parser.parse_feed_content(rss_xml)
+        self.assertEqual(rss_items[0]["url"], "https://example.org/ep1.mp4")
+
+        atom_xml = """<?xml version="1.0"?>
+        <feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+          <entry><title>NASA Launch</title><yt:videoId>dQw4w9WgXcQ</yt:videoId>
+          <link rel="alternate" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"/></entry>
+        </feed>"""
+        atom_items = self.parser.parse_feed_content(atom_xml)
+        self.assertEqual(atom_items[0]["url"], "plugin://plugin.video.youtube/play/?video_id=dQw4w9WgXcQ")
+
+        m3u_txt = "#EXTM3U\n#EXTINF:-1,NASA TV\nhttps://example.org/nasa.m3u8\n"
+        m3u_items = self.parser.parse_feed_content(m3u_txt, "https://example.org/list.m3u")
+        self.assertEqual(m3u_items[0]["title"], "NASA TV")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cf_path = os.path.join(tmp, "custom.json")
+            self.catalog.add_custom_feed("My Feed", "https://example.org/rss.xml", cf_path)
+            self.assertEqual(len(self.catalog.load_custom_feeds(cf_path)), 1)
+            self.catalog.remove_custom_feed(0, cf_path)
+            self.assertEqual(len(self.catalog.load_custom_feeds(cf_path)), 0)
+
+        # Regression: Archive collection query filters out non-playable sub-collections for movies
+        q_movies = self.catalog.build_collection_query("feature_films", "movies")
+        self.assertIn("mediatype:(movies)", q_movies)
+        self.assertIn('format:("MPEG4" OR "h.264")', q_movies)
+
+        # Regression: Image-only RSS enclosures become thumbnails, not playable media
+        img_rss = """<?xml version="1.0"?><rss version="2.0"><channel><item>
+        <title>Photo Only</title><link>https://example.org/post</link>
+        <enclosure url="https://example.org/cover.jpg" type="image/jpeg"/>
+        </item></channel></rss>"""
+        img_items = self.parser.parse_feed_content(img_rss)
+        self.assertEqual(img_items[0]["url"], "https://example.org/post")
+        self.assertEqual(img_items[0]["thumb"], "https://example.org/cover.jpg")
+
+
+class TestFastBrowser(unittest.TestCase):
+    def setUp(self):
+        self.ext = load_addon_module("plugin.video.fastbrowser", "resources/lib/video_extractor.py", "fb_ext")
+        self.srch = load_addon_module("plugin.video.fastbrowser", "resources/lib/search_providers.py", "fb_srch")
+        self.stor = load_addon_module("plugin.video.fastbrowser", "resources/lib/storage.py", "fb_stor")
+
+    def test_html_stream_extraction_reader_and_drm(self):
+        sample_html = """<!doctype html>
+        <html><head><title>Sample Video Page</title>
+        <meta property="og:video" content="/streams/master.m3u8">
+        <script type="application/ld+json">{"contentUrl": "https://cdn.example.org/movie.mp4"}</script>
+        </head><body>
+        <h1>Big Buck Bunny</h1>
+        <p>An open movie by Blender Foundation.</p>
+        <video controls><source src="https://cdn.example.org/clip.webm" type="video/webm"></video>
+        <iframe src="https://www.youtube.com/embed/aqz-KE-bpKQ"></iframe>
+        <a href="https://example.org/next">Next Page</a>
+        </body></html>"""
+        parsed = self.ext.extract_from_html(sample_html, "https://example.org/watch")
+        urls = [s["url"] for s in parsed["streams"]]
+        self.assertIn("https://example.org/streams/master.m3u8", urls)
+        self.assertIn("https://cdn.example.org/movie.mp4", urls)
+        self.assertIn("https://cdn.example.org/clip.webm", urls)
+        self.assertEqual(parsed["handoffs"][0]["platform"], "YOUTUBE")
+        self.assertIn("Big Buck Bunny", parsed["reader_text"])
+        self.assertFalse(parsed["drm_detected"])
+
+        drm_parsed = self.ext.extract_from_html("<html><body>com.widevine.alpha</body></html>", "https://www.netflix.com/title/1")
+        self.assertTrue(drm_parsed["drm_detected"])
+
+        ddg_html = '<table><tr><td><a class="result-link" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Farchive.org%2F">Internet Archive</a></td></tr><tr><td class="result-snippet">Free movies and books.</td></tr></table>'
+        ddg_res = self.srch.parse_ddg_html(ddg_html)
+        self.assertEqual(ddg_res[0]["url"], "https://archive.org/")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bm_path = os.path.join(tmp, "bookmarks.json")
+            bms = self.stor.load_bookmarks(bm_path)
+            self.assertGreaterEqual(len(bms), 3)
+            self.stor.add_bookmark("Test", "https://example.org", bm_path)
+            self.assertEqual(self.stor.load_bookmarks(bm_path)[0]["title"], "Test")
+
+        # Regression: MediaWiki /wiki/File:*.webm pages stay navigable links, and streams cap at 60
+        wiki_links = "".join(f'<a href="https://cdn.example.org/v{i}.mp4">V{i}</a>' for i in range(75))
+        wiki_html = (
+            '<html><body>'
+            '<a href="https://commons.wikimedia.org/wiki/File:Demo_Clip.webm">Demo Clip Page</a>'
+            + wiki_links
+            + "</body></html>"
+        )
+        wiki_parsed = self.ext.extract_from_html(wiki_html, "https://commons.wikimedia.org/wiki/Category:Videos")
+        wiki_stream_urls = [s["url"] for s in wiki_parsed["streams"]]
+        wiki_link_urls = [l["url"] for l in wiki_parsed["links"]]
+        self.assertNotIn("https://commons.wikimedia.org/wiki/File:Demo_Clip.webm", wiki_stream_urls)
+        self.assertIn("https://commons.wikimedia.org/wiki/File:Demo_Clip.webm", wiki_link_urls)
+        self.assertEqual(len(wiki_parsed["streams"]), 60)
+
+
+if __name__ == "__main__":
+    unittest.main()

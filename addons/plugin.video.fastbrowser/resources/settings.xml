@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Search Engine">
+    <setting id="search_engine" type="enum" label="Search Engine" values="Auto (Google API / Web Search)|Google Custom Search API|DuckDuckGo Lite HTML|Custom SearXNG JSON URL" default="0"/>
+    <setting id="google_api_key" type="text" label="Google Custom Search API Key (optional)" default=""/>
+    <setting id="google_cx" type="text" label="Google Custom Search Engine ID (cx)" default=""/>
+    <setting id="searxng_url" type="text" label="Custom SearXNG base URL (optional)" default=""/>
+    <setting id="safe_search" type="enum" label="Safe Search" values="Off|Moderate|Strict" default="1"/>
+  </category>
+  <category label="Playback &amp; Browser">
+    <setting id="use_inputstream_adaptive" type="bool" label="Use InputStream Adaptive for HLS/DASH (.m3u8/.mpd)" default="true"/>
+    <setting id="request_timeout" type="enum" label="Request timeout (seconds)" values="8|12|18|25" default="1"/>
+    <setting id="enable_external_browser_fallback" type="bool" label="Offer External System Browser for DRM/login sites (PC / Android TV)" default="true"/>
+  </category>
+</settings>
