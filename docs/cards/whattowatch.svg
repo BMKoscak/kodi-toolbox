@@ -8,20 +8,21 @@
   <rect width="560" height="250" rx="18" fill="#141413" stroke="#2B2927" stroke-width="1.5"/>
   <rect width="560" height="250" rx="18" fill="url(#cg)"/>
   <rect x="28" y="0" width="76" height="4" rx="2" fill="#FF6A3D"/>
-  <rect x="28" y="22" width="136" height="24" rx="12" fill="#1F1E1C" stroke="#33312E" stroke-width="1"/>
+  <rect x="28" y="22" width="144" height="24" rx="12" fill="#1F1E1C" stroke="#33312E" stroke-width="1"/>
   <circle cx="44" cy="34" r="4" fill="#FF6A3D"/>
-  <text x="56" y="38.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#F2F0EC">RANDOMIZER</text>
+  <text x="56" y="38.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#F2F0EC">SPOTLIGHT UI</text>
   <text x="28" y="74" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#F2F0EC">What to Watch</text>
-  <text x="28" y="96" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#A6A29B">Unwatched · Next Episode · Double Feature · PVR</text>
+  <text x="28" y="96" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#A6A29B">Custom XML Poster Card · Double Feature · PVR</text>
   
         <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
-        <text x="46" y="144" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F2F0EC">Blade Runner (1982)  ·  117 min  ·  ★ 8.1</text>
-        <text x="46" y="166" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#A6A29B">Sci-Fi, Thriller  ·  Unwatched Pick  ·  Cooldown Active</text>
-        <rect x="46" y="182" width="108" height="28" rx="14" fill="#FF6A3D"/>
-        <text x="100" y="200" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0A0A0A">Play Now</text>
-        <rect x="164" y="182" width="108" height="28" rx="14" fill="#242321"/>
-        <text x="218" y="200" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#F2F0EC">Spin Again</text>
-        <rect x="282" y="182" width="128" height="28" rx="14" fill="#242321"/>
-        <text x="346" y="200" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#A6A29B">Double Feature</text>
+        <rect x="42" y="128" width="58" height="84" rx="6" fill="#2A2825" stroke="#FF6A3D" stroke-opacity="0.5"/>
+        <text x="116" y="146" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F2F0EC">Blade Runner (1982)  ·  117 min  ·  ★ 8.1</text>
+        <text x="116" y="168" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#A6A29B">WindowXMLDialog Poster Card · Cooldown Active</text>
+        <rect x="116" y="184" width="96" height="26" rx="13" fill="#FF6A3D"/>
+        <text x="164" y="201" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0A0A0A">Play Now</text>
+        <rect x="220" y="184" width="96" height="26" rx="13" fill="#242321"/>
+        <text x="268" y="201" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#F2F0EC">Spin Again</text>
+        <rect x="324" y="184" width="96" height="26" rx="13" fill="#242321"/>
+        <text x="372" y="201" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#A6A29B">Exclude</text>
         
 </svg>

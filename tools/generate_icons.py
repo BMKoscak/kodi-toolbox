@@ -33,6 +33,9 @@ ADDON_SPECS = {
     "publicfeeds": {"glyph": "archive_reel", "tint": (255, 106, 61)},
     "fastbrowser": {"glyph": "globe_play", "tint": (255, 118, 70)},
     "kodicleaner": {"glyph": "broom_spark", "tint": (255, 114, 66)},
+    "introskipper": {"glyph": "skip_chapter", "tint": (255, 106, 61)},
+    "webhookbridge": {"glyph": "bridge_pulse", "tint": (255, 124, 74)},
+    "keymapdoctor": {"glyph": "remote_medic", "tint": (255, 110, 64)},
 }
 
 
@@ -290,6 +293,26 @@ def _draw_glyph(c: Canvas, glyph: str, accent) -> None:
         c.fill_circle(176, 166, 20, accent, 1.0)
         c.draw_segment(176, 154, 176, 178, 5, BG_OUTER, 1.0)
         c.draw_segment(164, 166, 188, 166, 5, BG_OUTER, 1.0)
+    elif glyph == "skip_chapter":
+        # Double fast-forward / chapter skip bar
+        c.fill_triangle((72, 92), (72, 164), (124, 128), FG_IVORY, 1.0)
+        c.fill_triangle((118, 92), (118, 164), (170, 128), accent, 1.0)
+        c.fill_rounded_rect(174, 92, 188, 164, 5, FG_IVORY, 1.0)
+    elif glyph == "bridge_pulse":
+        # Connected smart home / webhook nodes
+        c.draw_segment(82, 160, 128, 88, 7, FG_MUTED, 0.9)
+        c.draw_segment(128, 88, 174, 160, 7, FG_MUTED, 0.9)
+        c.draw_segment(82, 160, 174, 160, 7, accent, 0.95)
+        c.fill_circle(128, 88, 20, accent, 1.0)
+        c.fill_circle(82, 160, 16, FG_IVORY, 1.0)
+        c.fill_circle(174, 160, 16, FG_IVORY, 1.0)
+    elif glyph == "remote_medic":
+        # Remote silhouette + diagnostic cross
+        c.stroke_rounded_rect(88, 58, 168, 198, 22, 8, FG_IVORY, 1.0)
+        c.fill_circle(128, 102, 18, accent, 1.0)
+        c.fill_circle(128, 102, 7, BG_PANEL, 1.0)
+        c.draw_segment(128, 138, 128, 170, 9, FG_IVORY, 1.0)
+        c.draw_segment(112, 154, 144, 154, 9, FG_IVORY, 1.0)
 
 
 def generate_icon(path: str, glyph: str, accent=ACCENT) -> None:
@@ -372,6 +395,9 @@ def generate_all(if_missing: bool = False) -> list:
         "plugin.video.publicfeeds",
         "plugin.video.fastbrowser",
         "script.kodicleaner",
+        "service.introskipper",
+        "service.webhookbridge",
+        "script.keymapdoctor",
     ]:
         if all(t[0] != folder for t in targets):
             short = folder.split(".")[-1]

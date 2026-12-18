@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Network &amp;amp; Cache Tuner">
+  <defs>
+    <radialGradient id="tvglow" cx="82%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#FF6A3D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tvclip"><rect width="1280" height="720" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#tvclip)">
+    <rect width="1280" height="720" fill="#0A0A0A"/>
+    <rect width="1280" height="720" fill="url(#tvglow)"/>
+    <text x="64" y="64" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#F2F0EC">Network &amp;amp; Cache Tuner</text>
+    <text x="64" y="90" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#7F7B74">Kodi 21+ Settings API · Jitter &amp;amp; RAM Safe Budget</text>
+    <text x="1216" y="64" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#A6A29B">20:42</text>
+    
+        <rect x="150" y="146" width="980" height="476" rx="22" fill="#141413" stroke="#2D2B28" stroke-width="2"/>
+        <rect x="190" y="146" width="120" height="5" rx="2" fill="#FF6A3D"/>
+        <text x="200" y="210" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#A6A29B">NAS SMB SHARE BENCHMARK  ·  SOURCES.XML</text>
+        <text x="200" y="286" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="68" font-weight="700" fill="#FF6A3D">184.2 Mbps</text>
+        <text x="640" y="266" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#F2F0EC">Peak: 196.4 Mbps  ·  Min: 172.0 Mbps</text>
+        <text x="640" y="294" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#A6A29B">Jitter: 4.2%  ·  Tier: 4K HDR Remux Ready</text>
+        <rect x="200" y="328" width="880" height="14" rx="7" fill="#242321"/>
+        <rect x="200" y="328" width="730" height="14" rx="7" fill="#FF6A3D"/>
+        <rect x="200" y="376" width="278" height="128" rx="14" fill="#1A1918" stroke="#2E2C29"/>
+        <text x="224" y="416" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#7F7B74">MEMORYSIZE</text>
+        <text x="224" y="466" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#F2F0EC">256 MB</text>
+        <rect x="500" y="376" width="278" height="128" rx="14" fill="#1A1918" stroke="#2E2C29"/>
+        <text x="524" y="416" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#7F7B74">READFACTOR</text>
+        <text x="524" y="466" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#FF6A3D">6.0×</text>
+        <rect x="800" y="376" width="280" height="128" rx="14" fill="#1A1918" stroke="#2E2C29"/>
+        <text x="824" y="416" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#7F7B74">BUFFERMODE</text>
+        <text x="824" y="466" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#F2F0EC">ALL (1)</text>
+        <rect x="200" y="534" width="248" height="50" rx="25" fill="#FF6A3D"/>
+        <text x="324" y="565" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0A0A0A">Apply to Kodi 21+</text>
+        
+  </g>
+</svg>

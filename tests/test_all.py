@@ -48,6 +48,9 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             "script.whattowatch",
             "script.quickbackup",
             "service.autosubaudio",
+            "service.introskipper",
+            "service.webhookbridge",
+            "script.keymapdoctor",
             "script.netcachetuner",
             "script.kodicleaner",
             "plugin.video.publicfeeds",
@@ -104,14 +107,16 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 dist_dir=dist_dir,
                 github_repo="exampleuser/kodi-addon-repo",
             )
-            self.assertEqual(res["addon_count"], 8)
+            self.assertEqual(res["addon_count"], 11)
             self.assertEqual(res["base_url"], "https://exampleuser.github.io/kodi-addon-repo")
 
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, ".nojekyll")))
-            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-1.1.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-2.0.0.zip")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "sitemap.xml")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "robots.txt")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "llms.txt")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "social-preview.png")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "screens", "screen-hub.svg")))
 
             addons_xml_path = os.path.join(dist_dir, "zips", "addons.xml")
             md5_path = os.path.join(dist_dir, "zips", "addons.xml.md5")
@@ -125,14 +130,16 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             # Check index.html SEO tags + Kodi CHTTPDirectory link safety
             with open(os.path.join(dist_dir, "index.html"), "r", encoding="utf-8") as f:
                 html_str = f.read()
-            self.assertIn('href="repository.koditoolbox-1.1.0.zip">repository.koditoolbox-1.1.0.zip</a>', html_str)
+            self.assertIn('href="repository.koditoolbox-2.0.0.zip">repository.koditoolbox-2.0.0.zip</a>', html_str)
             self.assertIn('property="og:image"', html_str)
             self.assertIn('application/ld+json', html_str)
+            self.assertIn('updateCacheCalc()', html_str)
+            self.assertIn('updateKeymap()', html_str)
 
             # Ensure repository zip is the ONLY relative non-# <a href> so CHTTPDirectory stays clean
             hrefs = re.findall(r'<a[^>]+href="([^"]+)"', html_str)
             relative_hrefs = [h for h in hrefs if not h.startswith(("#", "http://", "https://"))]
-            self.assertEqual(relative_hrefs, ["repository.koditoolbox-1.1.0.zip"])
+            self.assertEqual(relative_hrefs, ["repository.koditoolbox-2.0.0.zip"])
 
             # Check zip POSIX paths and copied assets
             for aid in res["addons"]:
@@ -140,12 +147,17 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "addon.xml")))
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "icon.png")))
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "fanart.png")))
-                zpath = os.path.join(zdir, f"{aid}-1.1.0.zip")
+                zpath = os.path.join(zdir, f"{aid}-2.0.0.zip")
                 self.assertTrue(os.path.isfile(zpath))
                 with zipfile.ZipFile(zpath, "r") as zf:
                     names = zf.namelist()
                     self.assertTrue(all(n.startswith(f"{aid}/") for n in names))
                     self.assertTrue(all("\\" not in n for n in names))
+
+    def test_static_linter_passes(self):
+        linter = load_tool_module("lint_addons")
+        errs = linter.lint_all()
+        self.assertEqual(errs, [])
 
 
 class TestWhatToWatch(unittest.TestCase):
@@ -531,6 +543,120 @@ class TestKodiCleanerAndV11Features(unittest.TestCase):
         pf = load_addon_module("plugin.video.publicfeeds", "resources/lib/feed_parser.py", "pf_v11")
         opml_xml = pf.export_opml([{"title": "NASA", "url": "https://example.org/nasa.xml"}])
         self.assertEqual(pf.parse_opml(opml_xml)[0]["url"], "https://example.org/nasa.xml")
+
+        ui_dlg = load_addon_module("script.whattowatch", "resources/lib/ui_dialog.py", "wtw_uidlg")
+        outcome = ui_dlg.show_spotlight_pick(
+            {"title": "Heat", "art": {"poster": "p.jpg"}},
+            "Heat (1995)",
+            "170 min\n\nCrime epic.",
+            os.path.join(ADDONS_DIR, "script.whattowatch"),
+        )
+        self.assertEqual(outcome, "cancel")
+
+
+class TestV20NewAddons(unittest.TestCase):
+    def test_intro_skipper_edl_chapters_and_binge_guard(self):
+        eng = load_addon_module("service.introskipper", "resources/lib/skip_engine.py", "is_eng")
+        edl_segs = eng.parse_edl("0.0 85.5 0\n1320.0 1410.0 3\n", total_duration=1420.0)
+        self.assertEqual(edl_segs[0]["kind"], "intro")
+        self.assertEqual(edl_segs[1]["kind"], "credits")
+        self.assertEqual(eng.find_active_segment(edl_segs, 12.0)["kind"], "intro")
+        self.assertIsNone(eng.find_active_segment(edl_segs, 84.5))
+
+        chap_xml = """<Chapters><EditionEntry>
+          <ChapterAtom><ChapterTimeStart>00:00:10.000</ChapterTimeStart><ChapterTimeEnd>00:01:35.000</ChapterTimeEnd>
+            <ChapterDisplay><ChapterString>Opening Credits</ChapterString></ChapterDisplay></ChapterAtom>
+          <ChapterAtom><ChapterTimeStart>00:21:00.000</ChapterTimeStart><ChapterTimeEnd>00:22:30.000</ChapterTimeEnd>
+            <ChapterDisplay><ChapterString>Ending</ChapterString></ChapterDisplay></ChapterAtom>
+        </EditionEntry></Chapters>"""
+        c_segs = eng.parse_chapters_xml(chap_xml)
+        self.assertEqual([s["kind"] for s in c_segs], ["intro", "credits"])
+
+        guard = eng.BingeGuard(threshold=3)
+        self.assertFalse(guard.on_episode_started())
+        self.assertFalse(guard.on_episode_started())
+        self.assertTrue(guard.on_episode_started())
+
+    def test_webhook_bridge_payloads_and_lan_server(self):
+        import threading
+        import urllib.error
+        import urllib.request
+
+        br = load_addon_module("service.webhookbridge", "resources/lib/bridge.py", "wb_br")
+        payload = br.build_webhook_payload("play", {"type": "movie", "title": "Dune", "year": 2021}, device_name="LivingRoom")
+        self.assertEqual(payload["event"], "play")
+        self.assertEqual(payload["title"], "Dune")
+        discord_body = json.loads(br.format_target_body("https://discord.com/api/webhooks/1/abc", payload).decode("utf-8"))
+        self.assertIn("Dune", discord_body["content"])
+
+        events = []
+
+        def handler(path, data):
+            events.append((path, data))
+            return {"status": "ok", "handled": path}
+
+        server = br.create_lan_server("127.0.0.1", 0, "1234", handler)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/ping", timeout=3) as r:
+                self.assertEqual(r.status, 200)
+                self.assertEqual(json.loads(r.read().decode("utf-8"))["status"], "ok")
+
+            # Missing/wrong PIN must return 403
+            bad_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/play",
+                data=json.dumps({"url": "https://example.org/v.mp4"}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Kodi-Token": "wrong"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(bad_req, timeout=3)
+            self.assertEqual(ctx.exception.code, 403)
+            ctx.exception.close()
+
+            # Valid PIN succeeds
+            ok_req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/notify",
+                data=json.dumps({"message": "Hi TV"}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Kodi-Token": "1234"},
+                method="POST",
+            )
+            with urllib.request.urlopen(ok_req, timeout=3) as r:
+                self.assertEqual(r.status, 200)
+            self.assertEqual(events[0][0], "/notify")
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_keymap_doctor_xml_redaction_and_log_analysis(self):
+        doc = load_addon_module("script.keymapdoctor", "resources/lib/doctor.py", "kd_doc")
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = doc.install_keymap(tmp, doc.KEYMAP_PRESETS["living_room_pro"]["bindings"])
+            self.assertTrue(os.path.isfile(out_path))
+            root = ET.parse(out_path).getroot()
+            self.assertEqual(root.tag, "keymap")
+            self.assertEqual(root.find("global/remote/red").text, "RunScript(script.whattowatch)")
+            self.assertEqual(root.find("FullscreenVideo/remote/back").text, "Stop")
+            self.assertTrue(doc.remove_keymap(tmp))
+            self.assertFalse(os.path.isfile(out_path))
+
+        raw_log = (
+            "2026-12-18 18:00:00 T:1 INFO: Starting Kodi\n"
+            "2026-12-18 18:00:02 T:2 ERROR: CCurlFile::Open failed smb://alice:supersecret@nas/movies?api_key=XYZ123\n"
+            "2026-12-18 18:00:03 T:3 ERROR: EXCEPTION Thrown (PythonToCppException): Traceback (most recent call last):\n"
+            "  File \"default.py\", line 10\n"
+            "ValueError: bad token=SECRET_TOK\n"
+        )
+        res = doc.analyze_kodi_log(raw_log, max_entries=25, redact=True)
+        self.assertEqual(res["total_errors"], 2)
+        self.assertEqual(res["categories"]["network"], 1)
+        self.assertEqual(res["categories"]["python_addon"], 1)
+        self.assertNotIn("supersecret", res["report"])
+        self.assertNotIn("XYZ123", res["report"])
+        self.assertNotIn("SECRET_TOK", res["report"])
+        self.assertIn("smb://<redacted>@nas", res["report"])
 
 
 if __name__ == "__main__":

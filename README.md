@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://thebenn.me/kodi-toolbox/"><img src="docs/banner.svg" alt="kodi toolbox — 7 fast, zero-bloat Kodi add-ons tailored for Kodi 19-22, LibreELEC, Android TV and Afterglow" width="100%"></a>
+<a href="https://thebenn.me/kodi-toolbox/"><img src="docs/banner.svg" alt="kodi toolbox — 10 fast, zero-bloat Kodi add-ons tailored for Kodi 19-22, LibreELEC, Android TV and Afterglow" width="100%"></a>
 
 <br>
 
@@ -12,13 +12,13 @@
 
 <br><br>
 
-**[Live Showcase & Repo URL](https://thebenn.me/kodi-toolbox/)** &nbsp;·&nbsp; **[Download Repo Zip](https://github.com/BMKoscak/kodi-toolbox/releases/latest)** &nbsp;·&nbsp; [The 7 Add-ons](#the-seven-addons) &nbsp;·&nbsp; [Afterglow Integration](#afterglow) &nbsp;·&nbsp; [Install in Kodi](#install) &nbsp;·&nbsp; [FAQ](#faq)
+**[Live Showcase &amp; Config Tools](https://thebenn.me/kodi-toolbox/)** &nbsp;·&nbsp; **[Download Repo Zip](https://github.com/BMKoscak/kodi-toolbox/releases/latest)** &nbsp;·&nbsp; [The 10 Add-ons](#the-ten-addons) &nbsp;·&nbsp; [TV Screens](#screens) &nbsp;·&nbsp; [Afterglow](#afterglow) &nbsp;·&nbsp; [Install in Kodi](#install) &nbsp;·&nbsp; [FAQ](#faq)
 
 </div>
 
 <br>
 
-**Kodi Toolbox** (`repository.koditoolbox`) is a free, open-source **Kodi add-on repository** built with **pure Python 3 standard library** for **Kodi 19 Matrix, Kodi 20 Nexus, Kodi 21 Omega, and Kodi 22 Piers**. Designed to run smoothly on low-power **LibreELEC / Raspberry Pi**, **Fire TV / Android TV / Nvidia Shield**, and desktop **Windows / macOS / Linux** setups—and crafted to match the [**Afterglow**](https://github.com/BMKoscak/afterglow) *Late Show* skin—it solves everyday Kodi friction without bloated external scripts or third-party trackers.
+**Kodi Toolbox** (`repository.koditoolbox`) is a free, open-source **Kodi add-on repository** built exclusively with the **Python 3 standard library** for **Kodi 19 Matrix, Kodi 20 Nexus, Kodi 21 Omega, and Kodi 22 Piers**. Designed for low-power **LibreELEC / Raspberry Pi**, **Fire TV / Android TV / Nvidia Shield**, and desktop **Windows / macOS / Linux** setups—and crafted to match the [**Afterglow**](https://github.com/BMKoscak/afterglow) *Late Show* skin—it solves everyday living-room friction without broken module dependencies or third-party trackers.
 
 <br>
 
@@ -30,7 +30,7 @@
 <td width="50%" valign="top">
 
 **Zero external dependencies**<br>
-<sub>Every add-on runs on Python 3 stdlib and Kodi's built-in APIs (`xbmc`, `xbmcvfs`, `sqlite3`, `urllib`). No broken `script.module.*` chains, no native binaries, no background bloat.</sub>
+<sub>Every add-on runs on Python 3 stdlib and Kodi's built-in APIs (`xbmc`, `xbmcvfs`, `sqlite3`, `http.server`, `urllib`). No broken `script.module.*` chains, no native binaries.</sub>
 
 </td>
 <td width="50%" valign="top">
@@ -43,28 +43,28 @@
 <tr>
 <td valign="top">
 
-**Built for couch &amp; TV remotes**<br>
-<sub>Every workflow uses crisp Kodi lists, progress bars, and compact dialogs—100% navigable with an HDMI-CEC TV remote, D-pad, gamepad, or Kore/Yatse.</sub>
+**Built for couch, phone &amp; TV remotes**<br>
+<sub>Includes custom `WindowXMLDialog` spotlight cards, 1-click HDMI-CEC remote keymaps, and a built-in PIN-protected LAN Phone Remote web interface.</sub>
 
 </td>
 <td valign="top">
 
 **SMB / NFS / VFS native**<br>
-<sub>Backups stage safely through `xbmcvfs` to NAS shares, speed tests read directly from `sources.xml`, and audio/subtitle memory works on raw NAS folders as well as Library shows.</sub>
+<sub>Backups stage safely through `xbmcvfs` to NAS shares, speed tests read directly from `sources.xml`, and intro/track rules work on raw NAS folders too.</sub>
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-**Privacy-first &amp; zero telemetry**<br>
-<sub>No analytics, no tracking pixels, no anti-bot bypass hacks. Your watch history, rules, bookmarks, and SHA-256 verified backups stay on your own disk or NAS.</sub>
+**Privacy-first &amp; static-linted**<br>
+<sub>Zero telemetry, secret-scrubbing log diagnostics, and every commit passes our AST + XML repository linter (`tools/lint_addons.py`) before deployment.</sub>
 
 </td>
 <td valign="top">
 
 **Late Show visual craft**<br>
-<sub>Ships custom 256×256 icons and 1280×720 cinema backdrops in <img src="https://img.shields.io/badge/-Ember-FF6A3D?style=flat-square" alt="Ember"> <img src="https://img.shields.io/badge/-Afterglow-141413?style=flat-square" alt="Afterglow"> styling—try all 5 moods live on the <a href="https://thebenn.me/kodi-toolbox/">showcase page</a>.</sub>
+<sub>Ships custom 256×256 icons and 1280×720 cinema backdrops in <img src="https://img.shields.io/badge/-Ember-FF6A3D?style=flat-square" alt="Ember"> <img src="https://img.shields.io/badge/-Afterglow-141413?style=flat-square" alt="Afterglow"> styling—try all 5 moods + live config tools on the <a href="https://thebenn.me/kodi-toolbox/">showcase page</a>.</sub>
 
 </td>
 </tr>
@@ -72,83 +72,121 @@
 
 <br>
 
-<a id="the-seven-addons"></a>
-<img src="docs/h-addons.svg" alt="02 — The Seven Add-ons" width="100%">
+<a id="the-ten-addons"></a>
+<img src="docs/h-addons.svg" alt="02 — The Ten Add-ons" width="100%">
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <img src="docs/cards/whattowatch.svg" alt="What to Watch Randomizer Kodi add-on preview"><br>
-<b>What to Watch Randomizer</b> · <code>script.whattowatch</code> <code>v1.1.0</code><br>
-<sub>Beat choice paralysis. Spin an unwatched movie, spoiler-safe <b>next unwatched TV episode</b>, Continue Watching in-progress item, <b>Tonight's Double Feature</b>, sitcom mini-marathon, Kodi Favourite, or Live TV/PVR channel—with genre, runtime, rating, and decade filters plus recent-spin cooldowns.</sub>
+<b>What to Watch Randomizer</b> · <code>script.whattowatch</code> <code>v2.0.0</code><br>
+<sub>Custom <b>WindowXMLDialog Spotlight Card</b> with real library poster art. Spin an unwatched movie, spoiler-safe <b>next unwatched TV episode</b>, Continue Watching Roulette, <b>Tonight's Double Feature</b>, sitcom mini-marathon, Kodi Favourite, or Live TV/PVR channel—with genre/runtime/rating/decade filters and cooldowns.</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/cards/quickbackup.svg" alt="Quick Settings Backup & Restore Kodi add-on preview"><br>
-<b>Quick Settings Backup &amp; Restore</b> · <code>script.quickbackup</code> <code>v1.1.0</code><br>
-<sub>Back up keymaps, <code>sources.xml</code>, <code>advancedsettings.xml</code>, <code>guisettings.xml</code>, <b>Afterglow skin &amp; screensaver settings</b>, and addon data to local storage or SMB/NFS shares—skipping <code>Thumbnails/</code>. Includes <b>SHA-256 integrity checks</b>, 1-click Afterglow snapshots, missing add-on detection, and zip-slip-safe restores.</sub>
+<b>Quick Settings Backup &amp; Restore</b> · <code>script.quickbackup</code> <code>v2.0.0</code><br>
+<sub>Back up keymaps, <code>sources.xml</code>, <code>advancedsettings.xml</code>, <code>guisettings.xml</code>, <b>Afterglow skin &amp; screensaver settings</b>, and addon data to local storage or SMB/NFS shares—skipping <code>Thumbnails/</code>. Includes <b>SHA-256 verification</b>, 1-click Afterglow snapshots, missing add-on checks, and zip-slip protection.</sub>
 </td>
 </tr>
 <tr>
 <td valign="top">
 <img src="docs/cards/autosubaudio.svg" alt="Per-Show Audio & Subtitle Memory Kodi service preview"><br>
-<b>Per-Show Audio &amp; Subtitle Memory</b> · <code>service.autosubaudio</code> <code>v1.1.0</code><br>
-<sub>Perfect for anime vs. live-action TV. Automatically remembers when you switch audio or subtitle tracks during an episode and reapplies your rule (<i>Full</i>, <i>Forced / Signs Only</i>, or <i>Off</i>) on every future episode—preferring higher-channel tracks, respecting SDH, with quick presets and JSON export/import.</sub>
+<b>Per-Show Audio &amp; Subtitle Memory</b> · <code>service.autosubaudio</code> <code>v2.0.0</code><br>
+<sub>Perfect for anime vs. live-action TV. Automatically remembers when you switch audio or subtitle tracks during an episode and reapplies your rule (<i>Full</i>, <i>Forced / Signs Only</i>, or <i>Off</i>) on future episodes—preferring higher-channel tracks, respecting SDH, with quick presets and JSON export/import.</sub>
 </td>
+<td valign="top">
+<img src="docs/cards/introskipper.svg" alt="Smart Intro & Credits Skipper Kodi service preview"><br>
+<b>Smart Intro &amp; Credits Skipper</b> · <code>service.introskipper</code> <code>v2.0.0</code><br>
+<sub>Skip openings and credits automatically via sidecar <code>.edl</code> files, Matroska <code>.chapters.xml</code> markers, or saved per-show intro windows (including a 1-click <b>+85s Anime preset</b>). Includes an <b>Idle Binge Guard</b> that pauses and asks <i>"Still watching?"</i> after N consecutive episodes.</sub>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/cards/webhookbridge.svg" alt="Smart Home & Phone Remote Bridge Kodi service preview"><br>
+<b>Smart Home &amp; Phone Remote Bridge</b> · <code>service.webhookbridge</code> <code>v2.0.0</code><br>
+<sub>Fire JSON webhooks on <code>play</code>, <code>pause</code>, <code>resume</code>, and <code>stop</code> to <b>Home Assistant</b>, Node-RED, Ntfy, or Discord (dim living-room lights automatically). Includes an optional PIN-protected <b>LAN Phone Remote</b> web page to beam streams, TV toasts, or randomizer spins from your phone.</sub>
+</td>
+<td valign="top">
+<img src="docs/cards/keymapdoctor.svg" alt="Remote Keymap Studio & Log Doctor Kodi add-on preview"><br>
+<b>Remote Keymap Studio &amp; Log Doctor</b> · <code>script.keymapdoctor</code> <code>v2.0.0</code><br>
+<sub>Install TV remote presets (Fullscreen Back = Stop, Colour buttons for What to Watch, Subtitles, Audio, and +85s Skip) with live <code>Action(reloadkeymaps)</code>. Also inspects <code>kodi.log</code> errors &amp; Python tracebacks while scrubbing SMB/HTTP passwords and API keys.</sub>
+</td>
+</tr>
+<tr>
 <td valign="top">
 <img src="docs/cards/netcachetuner.svg" alt="Network & Cache Tuner Kodi add-on preview"><br>
-<b>Network &amp; Cache Tuner</b> · <code>script.netcachetuner</code> <code>v1.1.0</code><br>
-<sub>Eliminate 4K buffering. Benchmarks real HTTP/CDN and NAS/SMB/NFS throughput with <b>jitter analysis</b>, picks shares straight from <code>sources.xml</code>, checks free RAM, and applies safe cache settings immediately via <b>Kodi 21+ Settings JSON-RPC</b> or non-destructive <code>advancedsettings.xml</code> merge on Kodi 19/20.</sub>
+<b>Network &amp; Cache Tuner</b> · <code>script.netcachetuner</code> <code>v2.0.0</code><br>
+<sub>Eliminate 4K buffering. Benchmarks real HTTP/CDN and NAS/SMB/NFS throughput with <b>jitter analysis</b>, picks shares straight from <code>sources.xml</code>, checks free RAM, and applies safe cache settings via <b>Kodi 21+ Settings JSON-RPC</b> or non-destructive <code>advancedsettings.xml</code> merge on Kodi 19/20.</sub>
 </td>
-</tr>
-<tr>
 <td valign="top">
 <img src="docs/cards/kodicleaner.svg" alt="Storage & Thumbnail Cleaner Kodi add-on preview"><br>
-<b>Storage &amp; Thumbnail Cleaner</b> · <code>script.kodicleaner</code> <code>v1.1.0</code><br>
-<sub>Built for Fire TV Sticks, Android TV boxes, and Raspberry Pis. Audits leftover installer zips, temp caches, addon caches, and <code>Thumbnails/</code> bloat. Uses a <b>read-only SQLite scan of <code>Textures13.db</code></b> (safe on Windows &amp; LibreELEC) to preview and purge orphaned artwork while protecting active logs.</sub>
-</td>
-<td valign="top">
-<img src="docs/cards/publicfeeds.svg" alt="Public Feeds & Archive Browser Kodi video add-on preview"><br>
-<b>Public Feeds &amp; Archive Browser</b> · <code>plugin.video.publicfeeds</code> <code>v1.1.0</code><br>
-<sub>Watch public-domain Classic Movies, Sci-Fi &amp; Cartoons, NASA &amp; TWiT HD Tech feeds, Democracy Now &amp; DW Documentaries, Live Concerts &amp; Old-Time Radio—with 15-min caching, <b>Pinned Watchlist</b>, and custom RSS / YouTube Atom / M3U / <b>OPML import &amp; export</b>.</sub>
+<b>Storage &amp; Thumbnail Cleaner</b> · <code>script.kodicleaner</code> <code>v2.0.0</code><br>
+<sub>Built for Fire TV Sticks, Android TV boxes, and Raspberry Pis. Audits leftover installer zips, temp caches, addon caches, and <code>Thumbnails/</code> bloat using a <b>read-only SQLite scan of <code>Textures13.db</code></b> to purge orphaned artwork while keeping active logs untouched.</sub>
 </td>
 </tr>
 <tr>
-<td colspan="2" valign="top">
-<img src="docs/cards/fastbrowser.svg" alt="Fast In-Kodi Web & Video Browser Kodi add-on preview" width="50%"><br>
-<b>Fast In-Kodi Web &amp; Video Browser</b> · <code>plugin.video.fastbrowser</code> <code>v1.1.0</code><br>
-<sub>100% in-Kodi web &amp; video browsing (even on headless LibreELEC / Raspberry Pi). Search via Google Custom Search API, DuckDuckGo Lite, or SearXNG; extract HTML5 <code>&lt;video&gt;</code>, <code>og:video</code>, JSON-LD, MP4, HLS (<code>.m3u8</code> with <b>quality variant picker</b>), and DASH streams directly into Kodi's player; queue all page clips; hand off YouTube/Vimeo/Twitch/Archive links; or read clean article text in Reader View.</sub>
+<td valign="top">
+<img src="docs/cards/publicfeeds.svg" alt="Public Feeds & Archive Browser Kodi video add-on preview"><br>
+<b>Public Feeds &amp; Archive Browser</b> · <code>plugin.video.publicfeeds</code> <code>v2.0.0</code><br>
+<sub>Watch public-domain Classic Movies, Sci-Fi &amp; Cartoons, NASA &amp; TWiT HD Tech feeds, Democracy Now &amp; DW Documentaries, Live Concerts &amp; Old-Time Radio—with 15-min caching, <b>Pinned Watchlist</b>, and custom RSS / YouTube Atom / M3U / <b>OPML import &amp; export</b>.</sub>
+</td>
+<td valign="top">
+<img src="docs/cards/fastbrowser.svg" alt="Fast In-Kodi Web & Video Browser Kodi add-on preview"><br>
+<b>Fast In-Kodi Web &amp; Video Browser</b> · <code>plugin.video.fastbrowser</code> <code>v2.0.0</code><br>
+<sub>100% in-Kodi web &amp; video browsing (even on headless LibreELEC / Raspberry Pi). Search via Google Custom Search API, DuckDuckGo Lite, or SearXNG; extract MP4/HLS (with <b>quality variant picker</b>)/DASH streams; queue all page clips; hand off YouTube/Vimeo/Twitch/Archive; or open Reader View.</sub>
 </td>
 </tr>
 </table>
 
 ### At a Glance
 
-| Add-on | ID | Type | Highlight Feature in `v1.1.0` |
+| Add-on | ID | Type | Highlight Feature in `v2.0.0` |
 |---|---|---|---|
-| **What to Watch Randomizer** | `script.whattowatch` | Program · Video | Continue Watching Roulette &amp; Double Feature queue |
-| **Quick Settings Backup &amp; Restore** | `script.quickbackup` | Program | SHA-256 checksums + 1-click Afterglow snapshot |
-| **Per-Show Audio &amp; Subtitle Memory** | `service.autosubaudio` | Service · Context · Program | Multi-channel tie-breaker, SDH toggle &amp; Anime presets |
+| **What to Watch Randomizer** | `script.whattowatch` | Program · Video | Custom `WindowXMLDialog` Poster Spotlight Card |
+| **Quick Settings Backup &amp; Restore** | `script.quickbackup` | Program | SHA-256 integrity checks + Afterglow Snapshot |
+| **Per-Show Audio &amp; Subtitle Memory** | `service.autosubaudio` | Service · Context · Program | Multi-channel audio match, SDH &amp; Anime presets |
+| **Smart Intro &amp; Credits Skipper** | `service.introskipper` | Service · Program | `.edl` / `.chapters.xml` skipper + Idle Binge Guard |
+| **Smart Home &amp; Phone Remote Bridge** | `service.webhookbridge` | Service · Program | Home Assistant webhooks + PIN LAN Phone Remote |
+| **Remote Keymap Studio &amp; Log Doctor** | `script.keymapdoctor` | Program | Live `reloadkeymaps` presets + secret-scrubbing logs |
 | **Network &amp; Cache Tuner** | `script.netcachetuner` | Program | Jitter-aware tuning, `sources.xml` picker &amp; history |
 | **Storage &amp; Thumbnail Cleaner** | `script.kodicleaner` | Program | Read-only `Textures13.db` orphaned artwork scanner |
-| **Public Feeds &amp; Archive Browser** | `plugin.video.publicfeeds` | Video · Audio | Pinned Watchlist, OPML import/export &amp; 15m disk cache |
+| **Public Feeds &amp; Archive Browser** | `plugin.video.publicfeeds` | Video · Audio | Pinned Watchlist, OPML import/export &amp; 15m cache |
 | **Fast In-Kodi Web &amp; Video Browser** | `plugin.video.fastbrowser` | Video | HLS quality selector, Queue All Clips &amp; Reader View |
 
 <br>
 
+<a id="screens"></a>
+<img src="docs/h-screens.svg" alt="03 — Screens & Live Tools" width="100%">
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/screens/screen-hub.svg" alt="Afterglow Add-on Hub running Kodi Toolbox"><br><b>Afterglow Add-on Hub</b><br><sub>All 10 add-ons ship custom Late Show icons and 1280×720 fanart backdrops.</sub></td>
+<td width="50%" valign="top"><img src="docs/screens/screen-spotlight.svg" alt="What to Watch custom WindowXMLDialog Spotlight Card"><br><b>Custom Spotlight Card</b><br><sub>Built-in 1080i <code>WindowXMLDialog</code> with poster, rating badge, and 4 action pills.</sub></td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/screens/screen-tuner.svg" alt="Network & Cache Tuner benchmark HUD"><br><b>Network &amp; Cache Tuner HUD</b><br><sub>Real-time SMB/HTTP throughput, jitter %, and RAM-capped cache profile.</sub></td>
+<td valign="top"><img src="docs/screens/screen-browser.svg" alt="Fast In-Kodi Web & Video Browser stream extractor"><br><b>In-Kodi Web &amp; HLS Browser</b><br><sub>Direct stream extraction, HLS quality picker, and clean Reader View.</sub></td>
+</tr>
+</table>
+
+> **Live Browser Tools on [`thebenn.me/kodi-toolbox`](https://thebenn.me/kodi-toolbox/):** Test all **5 Afterglow mood swatches**, generate custom **`advancedsettings.xml` / Kodi 21+ cache settings**, build a **`toolbox-keymap.xml`** with checkboxes, and search/filter all 10 add-ons right in your browser.
+
+<br>
+
 <a id="afterglow"></a>
-<img src="docs/h-afterglow.svg" alt="03 — Tailored for Afterglow" width="100%">
+<img src="docs/h-afterglow.svg" alt="04 — Tailored for Afterglow" width="100%">
 
-Every add-on in **Kodi Toolbox** is tuned specifically for [**BMKoscak/afterglow**](https://github.com/BMKoscak/afterglow) (`skin.afterglow`):
+Every add-on in **Kodi Toolbox** is crafted to complement [**BMKoscak/afterglow**](https://github.com/BMKoscak/afterglow) (`skin.afterglow`):
 
-- **Late Show Art in the Add-on Hub:** Every add-on ships a `256×256` dark-surface `icon.png` (`$VAR[SquareArt]`) and a `1280×720` ambient `fanart.png` (`$VAR[HubFanart]`) so focusing any tool in **Home → Add-ons** blends into Afterglow's cinema aesthetic.
+- **Late Show Art in the Add-on Hub:** Every package ships a `256×256` dark-surface `icon.png` (`$VAR[SquareArt]`) and a `1280×720` ambient `fanart.png` (`$VAR[HubFanart]`).
 - **Poster Wall &amp; Split-List Layouts:** `Public Feeds` sets `movies` / `episodes` content types with poster art for Afterglow's Poster Wall &amp; Spotlight (`MyVideoNav.xml`), while `Fast Browser` populates right-aligned `Label2` badges (`STREAM · HLS`, `YOUTUBE`, `READER`, hostnames).
-- **Compact `DialogConfirm` &amp; 3-Pill Prompts:** Pick summaries stay within Afterglow's `DialogConfirm.xml` bounds and wire directly to its 3-pill `Play Now` / `Spin Again` / `Cancel` layout.
-- **First-Class Afterglow Backups:** `Quick Settings Backup` includes an explicit toggle and quick snapshot for `skin.afterglow`, `screensaver.afterglow`, `resource.uisounds.afterglow`, and `keymaps/`.
+- **Custom 1080i Spotlight &amp; Compact Dialogs:** `What to Watch` includes a native Late Show `WindowXMLDialog` (`whattowatch_card.xml`) with automatic fallback to Afterglow's 3-pill `DialogConfirm.xml`.
+- **First-Class Afterglow Backups:** `Quick Settings Backup` includes a 1-click snapshot for `skin.afterglow`, `screensaver.afterglow`, `resource.uisounds.afterglow`, and `keymaps/`.
 
 <br>
 
 <a id="install"></a>
-<img src="docs/h-install.svg" alt="04 — Install in 60 Seconds" width="100%">
+<img src="docs/h-install.svg" alt="05 — Install in 60 Seconds" width="100%">
 
 ### Option A · Install via Kodi File Manager (No USB Stick Needed)
 
@@ -161,26 +199,24 @@ Works on **LibreELEC, CoreELEC, Raspberry Pi, Fire TV, Nvidia Shield, Android TV
    ```
 3. Name the media source **`Kodi Toolbox`** and select **OK**.
 4. Return to **Home → Add-ons → Install from zip file** (in **Afterglow**: **Home → Add-ons → Install from zip**).
-5. Select **`Kodi Toolbox`** → choose **`repository.koditoolbox-1.1.0.zip`**.
-6. Wait for the installed notification, then open **Install from repository → Kodi Toolbox Repository** and install any add-on you want.
+5. Select **`Kodi Toolbox`** → choose **`repository.koditoolbox-2.0.0.zip`**.
+6. Open **Install from repository → Kodi Toolbox Repository** and install any of the 10 add-ons.
 
 ### Option B · Manual Zip Download
 
-Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub Release**](https://github.com/BMKoscak/kodi-toolbox/releases/latest) or the [**Live Showcase**](https://thebenn.me/kodi-toolbox/), copy it to your device, and install via **Add-ons → Install from zip file**.
+Download `repository.koditoolbox-2.0.0.zip` directly from the [**Latest GitHub Release**](https://github.com/BMKoscak/kodi-toolbox/releases/latest) or the [**Live Showcase**](https://thebenn.me/kodi-toolbox/), copy it to your device, and install via **Add-ons → Install from zip file**.
 
 <br>
 
 <a id="reference"></a>
-<img src="docs/h-reference.svg" alt="05 — Add-on Deep Dive" width="100%">
+<img src="docs/h-reference.svg" alt="06 — Add-on Deep Dive" width="100%">
 
 <details>
-<summary><b>What to Watch Randomizer</b> — Filters, Spoiler-Free Episodes &amp; Double Feature</summary>
+<summary><b>What to Watch Randomizer</b> — Spotlight Card, Spoiler-Free Episodes &amp; Double Feature</summary>
 <br>
 
-- **Next Unwatched TV Episode** scans each show and picks the lowest unwatched `(season > 0, episode)` so you never accidentally jump ahead in serialized shows.
-- **Continue Watching Roulette** picks from movies/episodes with an active `resume` position.
-- **Tonight's Double Feature** pairs two distinct unwatched movies whose combined runtime fits within 260 minutes and queues them into `PLAYLIST_VIDEO`.
-- Spun titles enter a 20-item cooldown in `addon_data/script.whattowatch/state.json` (resettable from the menu).
+- Displays picks in a custom 1080i `WindowXMLDialog` (`Play Now`, `Spin Again`, `Exclude`, `Cancel`) with library poster art.
+- **Next Unwatched TV Episode** selects the lowest unwatched `(season > 0, episode)` per show; **Continue Watching** spins in-progress `resume` items; **Tonight's Double Feature** pairs 2 movies within 260 minutes.
 
 </details>
 
@@ -188,19 +224,44 @@ Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub R
 <summary><b>Quick Settings Backup &amp; Restore</b> — SHA-256 Verification &amp; SMB/NFS Support</summary>
 <br>
 
-- Uses local temp staging + `xbmcvfs.copy` so backup destinations can be local folders **or** `smb://` / `nfs://` shares.
-- Every archive embeds `backup_manifest.json` with per-file **SHA-256 hashes** and `installed_addons.json`; restores verify checksums and reject zip-slip paths before writing anything.
-- **Afterglow Theme &amp; Keymap Quick Snapshot** saves just your Afterglow skin/screensaver/sound settings and keymaps in seconds.
+- Stages archives locally and copies via `xbmcvfs.copy` so backup folders can live on local disks or `smb://` / `nfs://` NAS shares.
+- Embeds per-file **SHA-256 checksums** and `installed_addons.json` inside `backup_manifest.json`; verifies hashes and rejects zip-slip paths before restoring.
 
 </details>
 
 <details>
-<summary><b>Per-Show Audio &amp; Subtitle Memory</b> — Auto-Learn, Anime Presets &amp; Context Menu</summary>
+<summary><b>Per-Show Audio &amp; Subtitle Memory</b> — Multi-Channel Match, SDH &amp; Anime Presets</summary>
 <br>
 
-- Runs silently in the background (`xbmc.service`). Whenever you change audio or subtitle tracks past the initial 4-second grace window, it saves the rule for that show in `rules.json`.
-- Works for Library shows (`showtitle`), NAS episode filenames (`Show.Name.S01E02.mkv`), and video add-ons.
-- Open the context menu (`Hold OK` / `C`) on any TV Show, Season, or Episode and choose **Audio &amp; Subtitle Memory...** to configure it directly.
+- Learns audio/subtitle changes automatically during playback after a 4-second grace window and stores per-show rules in `rules.json`.
+- Prefers higher channel counts (e.g., 5.1/Atmos over stereo), respects the `prefer_sdh` toggle, and supports context menu editing + Anime presets.
+
+</details>
+
+<details>
+<summary><b>Smart Intro &amp; Credits Skipper</b> — EDL, Chapters XML &amp; Idle Binge Guard</summary>
+<br>
+
+- Reads sidecar `.edl` and Matroska `.chapters.xml` (`ChapterAtom`) files or per-show intro timestamps (`0s → 85s` preset).
+- Tracks consecutive episode plays via `BingeGuard` and pauses to ask *"Still watching?"* when the threshold is reached.
+
+</details>
+
+<details>
+<summary><b>Smart Home &amp; Phone Remote Bridge</b> — Home Assistant Webhooks &amp; LAN Receiver</summary>
+<br>
+
+- Fires non-blocking JSON payloads on `play`/`pause`/`resume`/`stop` to Home Assistant, Node-RED, Ntfy, or Discord.
+- Optional PIN-protected `ThreadingHTTPServer` serves a dark mobile web UI on `http://<kodi-ip>:8765/` (`POST /play`, `/notify`, `/random`).
+
+</details>
+
+<details>
+<summary><b>Remote Keymap Studio &amp; Log Doctor</b> — Live Keymaps &amp; Secret-Scrubbing Diagnostics</summary>
+<br>
+
+- Writes `userdata/keymaps/toolbox-keymap.xml` from presets or multi-select bindings and applies immediately via `Action(reloadkeymaps)`.
+- Analyzes `kodi.log` errors and tracebacks by category while redacting `smb://user:pass@`, `http://user:pass@`, `api_key=`, `token=`, and `password=`.
 
 </details>
 
@@ -208,9 +269,7 @@ Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub R
 <summary><b>Network &amp; Cache Tuner</b> — Kodi 21+ Settings API vs. Kodi 19/20 XML</summary>
 <br>
 
-- Measures sustained Mbps, latency, min/peak speed, and **jitter %** via HTTP chunk streaming or real Kodi VFS reads from your `sources.xml` NAS shares.
-- Automatically scales `memorysize` based on free device RAM (safely capped at 256 MB on ≤2 GB sticks/Pis, 512 MB on mid devices, up to 1024 MB on desktop PCs).
-- On **Kodi 21+**, writes `filecache.*` settings live via `Settings.SetSettingValue` JSON-RPC; on **Kodi 19/20**, merges `<cache>` non-destructively into `advancedsettings.xml` (with a `.bak` backup).
+- Benchmarks HTTP or `sources.xml` NAS shares with min/peak Mbps and **jitter %**, computes RAM-safe budgets, and writes via `Settings.SetSettingValue` (Kodi 21+) or `.bak`-backed `advancedsettings.xml` merge (Kodi 19/20).
 
 </details>
 
@@ -218,8 +277,7 @@ Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub R
 <summary><b>Storage &amp; Thumbnail Cleaner</b> — Safe Read-Only <code>Textures13.db</code> Inspection</summary>
 <br>
 
-- **Safe Quick Clean** targets only leftover `addons/packages/*.zip`, non-log `temp/` files, and `addon_data/*/cache` folders.
-- **Orphaned Thumbnail Scanner** connects to `Database/Textures*.db` using SQLite read-only URI mode (`?mode=ro`) so Kodi never encounters file-lock errors on Windows or LibreELEC, then lists files in `Thumbnails/` no longer referenced in the database.
+- Cleans `addons/packages/*.zip`, non-log `temp/` files, and `addon_data/*/cache` folders, plus unreferenced `Thumbnails/` files via SQLite `?mode=ro`.
 
 </details>
 
@@ -227,8 +285,7 @@ Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub R
 <summary><b>Public Feeds &amp; Archive Browser</b> — Collections, Watchlist &amp; OPML</summary>
 <br>
 
-- Pre-loaded with Internet Archive **Feature Films**, **Sci-Fi &amp; Horror**, **Classic Cartoons**, **Film Noir**, **Comedy**, **NASA**, **Tech**, **Documentaries**, **Prelinger**, **Live Concerts**, and **Old-Time Radio**, plus **TWiT HD**, **NASA YouTube**, **Blender Studio**, **Democracy Now!**, **DW Documentary**, and **PBS NewsHour**.
-- Manage custom **RSS 2.0**, **YouTube Atom**, and **M3U/M3U8** feeds—or bulk-import/export via **OPML** files.
+- Streams Internet Archive `MPEG4`/`h.264` feature films, sci-fi, cartoons, documentaries, concerts, and Old-Time Radio, plus TWiT HD, NASA, Blender Studio, Democracy Now!, DW, and PBS NewsHour—with 15m disk caching, Pinned Watchlist, and OPML import/export.
 
 </details>
 
@@ -236,57 +293,53 @@ Download `repository.koditoolbox-1.1.0.zip` directly from the [**Latest GitHub R
 <summary><b>Fast In-Kodi Web &amp; Video Browser</b> — Google CSE, SearXNG, HLS &amp; Reader View</summary>
 <br>
 
-- Works out of the box with DuckDuckGo Lite HTML, or configure a free **Google Custom Search API Key + Engine ID (`cx`)** or self-hosted **SearXNG** instance in Add-on Settings for instant structured results.
-- Extracts `<video>`, `<source>`, `og:video`, JSON-LD `contentUrl`, `.mp4`, `.webm`, `.mpd`, and `.m3u8` streams—plus an **HLS Quality Variant** picker in the context menu and **Queue All Streams on This Page**.
-- Sites protected by Widevine DRM or login walls are clearly flagged with an optional external system browser handoff on Windows/macOS/Linux/Android TV.
+- Searches via Google Custom Search API, DuckDuckGo Lite, or SearXNG; extracts HTML5/MP4/HLS/DASH streams; includes an **HLS Quality Variant** picker and **Queue All Streams**; flags DRM/login walls with an optional external browser launch; and provides Reader View + bookmarks.
 
 </details>
 
 <br>
 
 <a id="build"></a>
-<img src="docs/h-build.svg" alt="06 — Architecture & Self-Hosting" width="100%">
+<img src="docs/h-build.svg" alt="07 — Architecture & Linter" width="100%">
 
 ```text
 kodi-toolbox/
 ├── repo_config.json                 # Single source of truth for repo ID, name, version & URL
-├── addons/
-│   ├── repository.koditoolbox/      # Repository pointer addon (auto-synced by build_repo.py)
-│   ├── script.whattowatch/          # What to Watch Randomizer
-│   ├── script.quickbackup/          # Quick Settings Backup & Restore
+├── addons/                          # 11 packages: repository.koditoolbox + 10 pure-Python addons
+│   ├── repository.koditoolbox/      # Auto-synced repository addon
+│   ├── script.whattowatch/          # Randomizer + 1080i WindowXMLDialog Spotlight Card
+│   ├── script.quickbackup/          # SHA-256 Backup & Restore + Afterglow Snapshots
 │   ├── service.autosubaudio/        # Per-Show Audio & Subtitle Memory
-│   ├── script.netcachetuner/        # Network & Cache Tuner
-│   ├── script.kodicleaner/          # Storage & Thumbnail Cleaner
-│   ├── plugin.video.publicfeeds/    # Public Feeds & Archive Browser
-│   └── plugin.video.fastbrowser/    # Fast In-Kodi Web & Video Browser
-├── docs/                            # Late Show animated SVGs, addon cards & social-preview.png
+│   ├── service.introskipper/        # Smart Intro & Credits Skipper + Binge Guard
+│   ├── service.webhookbridge/       # Smart Home Webhooks + LAN Phone Remote
+│   ├── script.keymapdoctor/         # Remote Keymap Studio + Redacted Log Doctor
+│   ├── script.netcachetuner/        # Network & Cache Tuner (Kodi 19-22)
+│   ├── script.kodicleaner/          # Storage & Thumbnail Cleaner (read-only Textures13.db)
+│   ├── plugin.video.publicfeeds/    # Public Feeds, Watchlist, OPML & Archive Browser
+│   └── plugin.video.fastbrowser/    # Fast In-Kodi Web, HLS & Video Browser
+├── docs/                            # Animated SVGs, 10 cards, 4 TV screens & social-preview.png
 ├── tools/
-│   ├── generate_icons.py            # Pure-Python 256x256 icon.png & 1280x720 fanart.png generator
-│   ├── generate_docs_assets.py      # Pure-Python SVG banner, headers, cards & OG image generator
-│   └── build_repo.py                # Validates XML, zips addons, emits addons.xml + SEO dist/
-├── tests/                           # Mock Kodi runtime, unit tests & zip-install E2E suite
-└── .github/workflows/deploy-repo.yml
+│   ├── generate_icons.py            # Pure-Python 256x256 icon.png & 1280x720 fanart.png
+│   ├── generate_docs_assets.py      # Pure-Python SVGs, 4 TV screens & OpenGraph image
+│   ├── lint_addons.py               # AST, XML, PNG, settings.xml & strings.po static linter
+│   └── build_repo.py                # Validates, zips, builds addons.xml + SEO Late Show dist/
+└── tests/                           # Mock Kodi runtime, unit tests & zip-install E2E suite
 ```
 
-### Build & Test Locally (Pure Python 3)
+### Build, Lint &amp; Test Locally (Pure Python 3)
 
 ```powershell
 python tools/generate_icons.py
 python tools/generate_docs_assets.py
 python tools/build_repo.py
+python tools/lint_addons.py
 python -m unittest discover -s tests -v
 ```
-
-### Fork &amp; Host Your Own Repository in 3 Steps
-
-1. Fork this repository and edit [`repo_config.json`](repo_config.json) with your `repo_id`, `repo_name`, and `author`.
-2. In your fork's GitHub **Settings → Pages → Source**, select **GitHub Actions**.
-3. Push to `main`—the workflow automatically computes your `https://<your-username>.github.io/<your-repo>/` URL, runs the test suite, and deploys `dist/`.
 
 <br>
 
 <a id="faq"></a>
-<img src="docs/h-faq.svg" alt="07 — Frequently Asked Questions" width="100%">
+<img src="docs/h-faq.svg" alt="08 — Frequently Asked Questions" width="100%">
 
 <details>
 <summary><b>Which Kodi versions and devices are supported?</b></summary>
@@ -300,15 +353,31 @@ Kodi 19 (Matrix), Kodi 20 (Nexus), Kodi 21 (Omega), and Kodi 22 (Piers) on **Lib
 <summary><b>How do I install this on LibreELEC or a Fire TV Stick without a USB drive?</b></summary>
 <br>
 
-Add `https://thebenn.me/kodi-toolbox/` under **Settings → File Manager → Add source**, then go to **Add-ons → Install from zip file** and pick `repository.koditoolbox-1.1.0.zip`.
+Add `https://thebenn.me/kodi-toolbox/` under **Settings → File Manager → Add source**, then go to **Add-ons → Install from zip file** and pick `repository.koditoolbox-2.0.0.zip`.
 
 </details>
 
 <details>
-<summary><b>Does Network &amp; Cache Tuner overwrite my custom advancedsettings.xml?</b></summary>
+<summary><b>How does Smart Intro Skipper work without an external database server?</b></summary>
 <br>
 
-No. On Kodi 21+, it uses Kodi's built-in `Settings.SetSettingValue` JSON-RPC API (`filecache.*`) directly without touching `advancedsettings.xml`. On Kodi 19/20, it creates `advancedsettings.xml.bak` and updates only `<cache>` tags while preserving all other XML settings.
+It checks sidecar `.edl` and Matroska `.chapters.xml` files next to your media, or lets you save a per-show skip window (such as the 1-click `+85s` anime preset) locally in `rules.json`—zero cloud servers or accounts needed.
+
+</details>
+
+<details>
+<summary><b>Is the Smart Home Webhook &amp; Phone Remote Bridge safe on my home Wi-Fi?</b></summary>
+<br>
+
+The LAN Phone Remote is disabled by default; when enabled, it stays on your local network and supports a PIN/token verified via constant-time comparison (`hmac.compare_digest`).
+
+</details>
+
+<details>
+<summary><b>Does Keymap Studio or Log Doctor overwrite my existing keymaps or leak passwords?</b></summary>
+<br>
+
+No. Keymap Studio writes strictly to `userdata/keymaps/toolbox-keymap.xml` (removable in 1 click), and Log Doctor automatically redacts `smb://user:pass@`, `http://user:pass@`, `api_key=`, `token=`, and `password=` before showing or exporting reports.
 
 </details>
 
@@ -316,15 +385,7 @@ No. On Kodi 21+, it uses Kodi's built-in `Settings.SetSettingValue` JSON-RPC API
 <summary><b>Is Storage &amp; Thumbnail Cleaner safe while Kodi is running?</b></summary>
 <br>
 
-Yes. It queries `Textures13.db` in SQLite read-only mode (`?mode=ro`), skips active `kodi.log` / `kodi.old.log` files, never deletes `Textures13.db` itself, and shows a confirmation dialog with the exact count and MB before removing anything.
-
-</details>
-
-<details>
-<summary><b>How do I get Anime Japanese Audio + English Subtitles automatically?</b></summary>
-<br>
-
-Either switch tracks once during playback (Per-Show Audio &amp; Subtitle Memory learns it automatically after the 4-second grace period), or open **Programs → Audio &amp; Subtitle Memory → Apply Quick Preset → Anime (Japanese Audio + English Full Subs)**—or use the context menu on any TV show.
+Yes. It queries `Textures13.db` in SQLite read-only mode (`?mode=ro`), skips active `kodi.log` / `kodi.old.log` files, and shows an exact MB breakdown before removing anything.
 
 </details>
 
@@ -337,27 +398,19 @@ No built-in scraper can play Widevine DRM–locked websites inside Kodi without 
 </details>
 
 <details>
-<summary><b>Do YouTube feeds in Public Feeds or Fast Browser need anything extra?</b></summary>
+<summary><b>Will Kodi automatically update these add-ons when new versions are released?</b></summary>
 <br>
 
-They hand off cleanly to `plugin.video.youtube` if installed in Kodi, or resolve automatically if `yt-dlp` is installed on your OS. Direct `.mp4`, `.webm`, `.m3u8`, and Internet Archive items play natively in Kodi with zero extra add-ons.
-
-</details>
-
-<details>
-<summary><b>Will Kodi automatically update these add-ons when you push new versions?</b></summary>
-<br>
-
-Yes. Every commit to `main` rebuilds `zips/addons.xml` and `zips/addons.xml.md5` on GitHub Pages, so Kodi detects and installs updates automatically.
+Yes. Every commit to `main` runs `lint_addons.py`, runs the test suite, and rebuilds `zips/addons.xml` and `zips/addons.xml.md5` on GitHub Pages so Kodi updates automatically.
 
 </details>
 
 <br>
 
 <a id="license"></a>
-<img src="docs/h-license.svg" alt="08 — License & Credits" width="100%">
+<img src="docs/h-license.svg" alt="09 — License & Credits" width="100%">
 
-Released under the **[MIT License](LICENSE)**: free to use, modify, fork, and distribute.
+Released under the **[MIT License](LICENSE)** — see [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Artwork, SVG suite, and Late Show styling inspired by [**Afterglow**](https://github.com/BMKoscak/afterglow) by [BMKoscak](https://github.com/BMKoscak). Public-domain media collections powered by the [Internet Archive](https://archive.org/).
 

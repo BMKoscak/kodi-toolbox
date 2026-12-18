@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="service.introskipper" name="Smart Intro &amp; Credits Skipper" version="2.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Skip TV &amp; anime intros/credits from EDL, MKV chapter XML, or per-show rules + Idle Binge Guard</summary>
+    <description lang="en_GB">Automatically detects sidecar .edl files, .chapters.xml Matroska chapter files, or saved per-show intro timestamps to offer a clean Skip Intro prompt (or silent auto-skip). Includes an Idle Binge Guard that checks if you are still watching after N consecutive episodes.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>2.0.0: Initial release with EDL/chapters.xml parsing, per-show intro window rules, +85s anime preset, and Idle Binge Guard.</news>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

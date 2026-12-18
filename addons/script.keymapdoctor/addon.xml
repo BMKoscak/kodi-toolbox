@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.keymapdoctor" name="Remote Keymap Studio &amp; Log Doctor" version="2.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">One-click TV remote keymap studio + credential-redacting Kodi log doctor</summary>
+    <description lang="en_GB">Configure TV remote &amp; keyboard shortcuts (Fullscreen Back stops playback, Colour buttons launch What to Watch, cycle subtitles/audio, or skip +85s intros) and reload keymaps without restarting Kodi. Also scans kodi.log for errors and Python tracebacks while automatically scrubbing SMB/HTTP passwords and API keys before export.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>2.0.0: Initial release with Remote Keymap Studio, live Action(reloadkeymaps), and credential-redacting Kodi Log Doctor.</news>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

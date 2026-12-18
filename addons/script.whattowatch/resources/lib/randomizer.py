@@ -102,6 +102,7 @@ def get_movies() -> list:
                 "playcount",
                 "file",
                 "resume",
+                "art",
             ]
         },
     )
@@ -128,6 +129,7 @@ def get_all_episodes() -> list:
                 "playcount",
                 "file",
                 "resume",
+                "art",
                 "tvshowid",
             ]
         },

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Intro &amp; Credits">
+    <setting id="enable_skipper" type="bool" label="Enable Smart Intro &amp; Credits Skipper" default="true"/>
+    <setting id="skip_behavior" type="enum" label="Skip behavior" values="Prompt Before Skipping|Auto-Skip Silently" default="0"/>
+    <setting id="default_intro_len_sec" type="enum" label="Default quick-mark intro length (seconds)" values="60|85|90|120" default="1"/>
+    <setting id="idle_binge_episodes" type="enum" label="Idle Binge Guard threshold" values="Off|3 Episodes|4 Episodes|5 Episodes" default="2"/>
+  </category>
+</settings>

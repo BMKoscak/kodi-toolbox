@@ -1,0 +1,24 @@
+# Kodi Media Center language file
+# Addon Name: Storage & Thumbnail Cleaner
+# Addon id: script.kodicleaner
+# Addon Provider: BMKoscak
+msgid ""
+msgstr ""
+"Project-Id-Version: script.kodicleaner\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#32000"
+msgid "General"
+msgstr ""
+
+msgctxt "#32001"
+msgid "Storage & Thumbnail Cleaner"
+msgstr ""
+
+msgctxt "#32002"
+msgid "Reclaim storage on Fire TV, Shield, and Pi by cleaning packages, temp caches, and orphaned thumbnails"
+msgstr ""

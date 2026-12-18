@@ -35,9 +35,6 @@ jobs:
           python tools/generate_icons.py --if-missing
           python tools/generate_docs_assets.py --if-missing
 
-      - name: Run unit and E2E tests
-        run: python -m unittest discover -s tests -v
-
       - name: Build Kodi repository dist/
         run: |
           if [ "${{ github.repository }}" = "BMKoscak/kodi-toolbox" ]; then
@@ -45,6 +42,12 @@ jobs:
           else
             python tools/build_repo.py --github-repo "${{ github.repository }}"
           fi
+
+      - name: Run static addon linter
+        run: python tools/lint_addons.py
+
+      - name: Run unit and E2E tests
+        run: python -m unittest discover -s tests -v
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

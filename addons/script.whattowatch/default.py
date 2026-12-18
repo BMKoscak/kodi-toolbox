@@ -5,7 +5,7 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import randomizer
+from resources.lib import randomizer, ui_dialog
 
 
 ADDON = xbmcaddon.Addon()
@@ -46,23 +46,26 @@ def _present_pick(pool: list, kind: str = "movie") -> None:
 
     state = randomizer.load_state()
     remaining = list(pool)
+    addon_path = ADDON.getAddonInfo("path") if hasattr(ADDON, "getAddonInfo") else ""
     while remaining:
         pick = randomizer.pick_random(remaining, state=state)
         pick_kind = pick.get("_kind") or kind
         heading, body = randomizer.format_pick_summary(pick, kind=pick_kind)
-        # Kodi yesnocustom: 1 = Yes (Play Now), 2 = Custom (Spin Again), 0/-1 = Cancel
-        choice = DIALOG.yesnocustom(
-            heading,
-            body,
-            customlabel="Spin Again",
-            nolabel="Cancel",
-            yeslabel="Play Now",
-        )
-        if choice == 1:
+        outcome = ui_dialog.show_spotlight_pick(pick, heading, body, addon_path, dialog=DIALOG)
+        if outcome == "play":
             randomizer.record_pick(pick)
             _play_video_item(pick)
             return
-        if choice == 2:
+        if outcome == "exclude":
+            randomizer.toggle_exclude(pick)
+            state = randomizer.load_state()
+            if len(remaining) > 1:
+                remaining.remove(pick)
+            else:
+                DIALOG.ok("Excluded", f"Excluded {heading} from future spins.")
+                return
+            continue
+        if outcome == "spin":
             if len(remaining) > 1:
                 remaining.remove(pick)
             continue

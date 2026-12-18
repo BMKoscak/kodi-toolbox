@@ -85,8 +85,12 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
 
             home_dir = os.path.join(tmp, "home")
             temp_dir = os.path.join(tmp, "temp")
+            log_dir = os.path.join(tmp, "logs")
             os.makedirs(home_dir, exist_ok=True)
             os.makedirs(temp_dir, exist_ok=True)
+            os.makedirs(log_dir, exist_ok=True)
+            with open(os.path.join(log_dir, "kodi.log"), "w", encoding="utf-8") as f:
+                f.write("2026-12-18 18:00:00 T:1 ERROR: test smb://u:p@host/share\n")
 
             # 3. Wire mock Kodi special:// paths to temp userdata
             def fake_translate(p):
@@ -100,6 +104,8 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                     return home_dir + p[len("special://home"):]
                 if p.startswith("special://temp"):
                     return temp_dir + p[len("special://temp"):]
+                if p.startswith("special://logpath"):
+                    return log_dir + p[len("special://logpath"):]
                 return p
 
             xbmcvfs.translatePath = fake_translate
@@ -191,6 +197,25 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                 xbmcgui.Dialog.yesno = lambda self, *a, **kw: True
                 exec_extracted("script.kodicleaner")
 
+            # Test extracted service.introskipper service.py and default.py
+            exec_extracted("service.introskipper", "service.py")
+            seq = iter([2])
+            xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+            exec_extracted("service.introskipper", "default.py")
+
+            # Test extracted service.webhookbridge service.py and default.py
+            exec_extracted("service.webhookbridge", "service.py")
+            for choice in (1, 2):
+                seq = iter([choice])
+                xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+                exec_extracted("service.webhookbridge", "default.py")
+
+            # Test extracted script.keymapdoctor preset, remove, and inspect log
+            for choice in (0, 3, 2):
+                seq = iter([choice, 0])
+                xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+                exec_extracted("script.keymapdoctor")
+
             # Test extracted plugin.video.publicfeeds routes
             for qs in ("", "?action=category&id=classic_cinema", "?action=watchlist", "?action=custom_menu"):
                 exec_extracted("plugin.video.publicfeeds", "default.py", ["plugin://plugin.video.publicfeeds/", "1", qs])
@@ -199,7 +224,7 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
             for qs in ("", "?action=bookmarks", "?action=history", "?action=bookmark_add&title=Test&url=https%3A%2F%2Fexample.org"):
                 exec_extracted("plugin.video.fastbrowser", "default.py", ["plugin://plugin.video.fastbrowser/", "1", qs])
 
-            self.assertEqual(res["addon_count"], 8)
+            self.assertEqual(res["addon_count"], 11)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.publicfeeds" name="Public Feeds &amp; Archive Browser" version="1.1.0" provider-name="BMKoscak">
+<addon id="plugin.video.publicfeeds" name="Public Feeds &amp; Archive Browser" version="2.0.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -13,7 +13,7 @@
     <license>MIT</license>
     <website>https://thebenn.me/kodi-toolbox/</website>
     <source>https://github.com/BMKoscak/kodi-toolbox</source>
-    <news>1.1.0: Added retry + 15-min feed cache, OPML import/export for custom feeds, and Pinned Watchlist.</news>
+    <news>2.0.0: Updated for Kodi Toolbox 2.0.0 with en_gb strings.po localization and static lint compliance.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Fast Web &amp;amp; Video Browser">
+  <defs>
+    <radialGradient id="tvglow" cx="82%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#FF6A3D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tvclip"><rect width="1280" height="720" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#tvclip)">
+    <rect width="1280" height="720" fill="#0A0A0A"/>
+    <rect width="1280" height="720" fill="url(#tvglow)"/>
+    <text x="64" y="64" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#F2F0EC">Fast Web &amp;amp; Video Browser</text>
+    <text x="64" y="90" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#7F7B74">https://studio.blender.org/films/ · Extracted 100% Inside Kodi</text>
+    <text x="1216" y="64" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#A6A29B">20:42</text>
+    
+        <rect x="64" y="138" width="1152" height="54" rx="14" fill="#141413" stroke="#2E2C29"/>
+        <text x="90" y="171" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#A6A29B">URL  https://studio.blender.org/films/   ·   HLS + MP4 + READER READY</text>
+        <rect x="64" y="216" width="730" height="64" rx="14" fill="#FF6A3D"/>
+        <text x="92" y="255" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0A0A0A">Play HLS Stream (Adaptive 1080p)</text>
+        <text x="766" y="255" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#0A0A0A">STREAM · HLS</text>
+        <rect x="64" y="294" width="730" height="64" rx="14" fill="#141413" stroke="#2E2C29"/>
+        <text x="92" y="333" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#F2F0EC">Queue All 6 Streams on This Page</text>
+        <text x="766" y="333" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#A6A29B">PLAYLIST</text>
+        <rect x="64" y="372" width="730" height="64" rx="14" fill="#141413" stroke="#2E2C29"/>
+        <text x="92" y="411" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#F2F0EC">Reader View: Blender Studio Open Movies</text>
+        <text x="766" y="411" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#A6A29B">READER</text>
+        <rect x="64" y="450" width="730" height="64" rx="14" fill="#141413" stroke="#2E2C29"/>
+        <text x="92" y="489" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#F2F0EC">Big Buck Bunny (Archive.org MP4)</text>
+        <text x="766" y="489" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#A6A29B">ARCHIVE</text>
+        <rect x="826" y="216" width="390" height="390" rx="18" fill="#141413" stroke="#2E2C29"/>
+        <text x="854" y="262" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#FF6A3D">HLS QUALITY PICKER</text>
+        <text x="854" y="310" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#F2F0EC">● 1080p (4.5 Mbps)</text>
+        <text x="854" y="346" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#A6A29B">○ 720p (2.2 Mbps)</text>
+        <text x="854" y="382" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#7F7B74">○ 480p (0.9 Mbps)</text>
+        <text x="854" y="450" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#A6A29B">Runs 100% in Kodi on Raspberry Pi</text>
+        <text x="854" y="476" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#A6A29B">and LibreELEC—zero external browser</text>
+        <text x="854" y="502" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#A6A29B">required for open MP4/HLS streams.</text>
+        
+  </g>
+</svg>

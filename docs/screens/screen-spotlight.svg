@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="What to Watch">
+  <defs>
+    <radialGradient id="tvglow" cx="82%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#FF6A3D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tvclip"><rect width="1280" height="720" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#tvclip)">
+    <rect width="1280" height="720" fill="#0A0A0A"/>
+    <rect width="1280" height="720" fill="url(#tvglow)"/>
+    <text x="64" y="64" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="28" font-weight="800" fill="#F2F0EC">What to Watch</text>
+    <text x="64" y="90" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#7F7B74">Custom Late Show WindowXMLDialog · 1080i Overlay</text>
+    <text x="1216" y="64" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" fill="#A6A29B">20:42</text>
+    
+        <rect x="170" y="130" width="940" height="510" rx="22" fill="#141413" stroke="#2D2B28" stroke-width="2"/>
+        <rect x="210" y="130" width="130" height="5" rx="2" fill="#FF6A3D"/>
+        <rect x="210" y="170" width="270" height="405" rx="14" fill="#1E1D1B" stroke="#363330"/>
+        <circle cx="345" cy="360" r="46" fill="#0A0A0A" stroke="#FF6A3D" stroke-width="3"/>
+        <polygon points="333,340 333,380 368,360" fill="#F2F0EC"/>
+        <text x="516" y="196" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#FF6A3D">WHAT TO WATCH · TONIGHT'S PICK</text>
+        <text x="516" y="256" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#F2F0EC">Blade Runner (1982)</text>
+        <rect x="516" y="278" width="92" height="28" rx="14" fill="#FF6A3D"/>
+        <text x="562" y="297" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#0A0A0A">★ 8.1</text>
+        <text x="624" y="297" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#A6A29B">117 min  ·  Sci-Fi, Thriller  ·  Unwatched</text>
+        <text x="516" y="352" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#CFCBC4">A blade runner must pursue and terminate four replicants</text>
+        <text x="516" y="380" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#CFCBC4">who stole a ship in space and have returned to Earth to</text>
+        <text x="516" y="408" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" fill="#CFCBC4">find their creator in futuristic Los Angeles.</text>
+        <rect x="516" y="514" width="136" height="52" rx="26" fill="#FF6A3D"/>
+        <text x="584" y="546" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0A0A0A">Play Now</text>
+        <rect x="664" y="514" width="136" height="52" rx="26" fill="#242321"/>
+        <text x="732" y="546" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#F2F0EC">Spin Again</text>
+        <rect x="812" y="514" width="128" height="52" rx="26" fill="#242321"/>
+        <text x="876" y="546" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#A6A29B">Exclude</text>
+        <rect x="952" y="514" width="120" height="52" rx="26" fill="#242321"/>
+        <text x="1012" y="546" text-anchor="middle" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#7F7B74">Cancel</text>
+        
+  </g>
+</svg>

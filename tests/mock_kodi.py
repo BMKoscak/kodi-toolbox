@@ -28,6 +28,18 @@ def install_mock_kodi():
         def isPlayingVideo(self):
             return False
 
+        def pause(self):
+            pass
+
+        def seekTime(self, t):
+            pass
+
+        def getTime(self):
+            return 0.0
+
+        def getTotalTime(self):
+            return 0.0
+
     class _Monitor:
         def abortRequested(self):
             return True
@@ -67,6 +79,9 @@ def install_mock_kodi():
         def openSettings(self):
             pass
 
+        def getAddonInfo(self, key):
+            return ""
+
     xbmcaddon.Addon = _Addon
 
     xbmcgui = types.ModuleType("xbmcgui")
@@ -96,6 +111,9 @@ def install_mock_kodi():
 
         def browse(self, *args, **kwargs):
             return ""
+
+        def multiselect(self, *args, **kwargs):
+            return []
 
     class _DialogProgress:
         def create(self, *args, **kwargs):
@@ -151,9 +169,26 @@ def install_mock_kodi():
         def setPath(self, p):
             self.path = p
 
+    class _WindowXMLDialog:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def doModal(self):
+            self.onInit()
+
+        def onInit(self):
+            pass
+
+        def close(self):
+            pass
+
+        def getControl(self, cid):
+            return types.SimpleNamespace(setLabel=lambda *a: None, setText=lambda *a: None, setImage=lambda *a: None)
+
     xbmcgui.Dialog = _Dialog
     xbmcgui.DialogProgress = _DialogProgress
     xbmcgui.ListItem = _ListItem
+    xbmcgui.WindowXMLDialog = _WindowXMLDialog
 
     xbmcplugin = types.ModuleType("xbmcplugin")
     xbmcplugin.addDirectoryItem = lambda *args, **kwargs: True
@@ -203,6 +238,7 @@ def install_mock_kodi():
     xbmcvfs.copy = _copy
     xbmcvfs.listdir = _listdir
     xbmcvfs.delete = _delete
+    xbmcvfs.exists = os.path.exists
     xbmcvfs.File = _VfsFile
 
     sys.modules["xbmc"] = xbmc

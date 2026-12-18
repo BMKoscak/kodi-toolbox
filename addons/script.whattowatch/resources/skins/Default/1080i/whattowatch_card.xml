@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <defaultcontrol always="true">301</defaultcontrol>
+  <coordinates>
+    <system>1</system>
+    <posx>0</posx>
+    <posy>0</posy>
+  </coordinates>
+  <controls>
+    <!-- Dimmed cinema backdrop -->
+    <control type="image">
+      <left>0</left>
+      <top>0</top>
+      <width>1920</width>
+      <height>1080</height>
+      <texture colordiffuse="CC0A0A0A">white.png</texture>
+    </control>
+
+    <!-- Centered Late Show Spotlight Card -->
+    <control type="group">
+      <left>260</left>
+      <top>180</top>
+      <width>1400</width>
+      <height>720</height>
+
+      <!-- Card Panel -->
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>1400</width>
+        <height>720</height>
+        <texture colordiffuse="FA141413">white.png</texture>
+      </control>
+
+      <!-- Top Late Show Signal Accent Bar -->
+      <control type="image">
+        <left>48</left>
+        <top>0</top>
+        <width>160</width>
+        <height>5</height>
+        <texture colordiffuse="FFFF6A3D">white.png</texture>
+      </control>
+
+      <!-- Poster Artwork -->
+      <control type="image" id="100">
+        <left>48</left>
+        <top>48</top>
+        <width>416</width>
+        <height>624</height>
+        <aspectratio>keep</aspectratio>
+        <texture fallback="icon.png"/>
+      </control>
+
+      <!-- Kicker -->
+      <control type="label">
+        <left>504</left>
+        <top>52</top>
+        <width>840</width>
+        <height>34</height>
+        <font>font12</font>
+        <textcolor>FFFF6A3D</textcolor>
+        <label>WHAT TO WATCH  ·  TONIGHT'S PICK</label>
+      </control>
+
+      <!-- Title -->
+      <control type="label" id="101">
+        <left>504</left>
+        <top>92</top>
+        <width>840</width>
+        <height>70</height>
+        <font>font30</font>
+        <textcolor>FFF2F0EC</textcolor>
+        <scroll>true</scroll>
+        <label></label>
+      </control>
+
+      <!-- Meta Line -->
+      <control type="label" id="102">
+        <left>504</left>
+        <top>172</top>
+        <width>840</width>
+        <height>42</height>
+        <font>font13</font>
+        <textcolor>FFA6A29B</textcolor>
+        <label></label>
+      </control>
+
+      <!-- Plot Summary -->
+      <control type="textbox" id="103">
+        <left>504</left>
+        <top>232</top>
+        <width>840</width>
+        <height>320</height>
+        <font>font13</font>
+        <textcolor>FFD9D5CE</textcolor>
+        <label></label>
+      </control>
+
+      <!-- Action Buttons -->
+      <control type="grouplist" id="300">
+        <left>504</left>
+        <top>596</top>
+        <width>848</width>
+        <height>72</height>
+        <orientation>horizontal</orientation>
+        <itemgap>16</itemgap>
+        <control type="button" id="301">
+          <width>200</width>
+          <height>68</height>
+          <label>Play Now</label>
+          <font>font13</font>
+          <align>center</align>
+          <aligny>center</aligny>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+        <control type="button" id="302">
+          <width>200</width>
+          <height>68</height>
+          <label>Spin Again</label>
+          <font>font13</font>
+          <align>center</align>
+          <aligny>center</aligny>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+        <control type="button" id="303">
+          <width>200</width>
+          <height>68</height>
+          <label>Exclude</label>
+          <font>font13</font>
+          <align>center</align>
+          <aligny>center</aligny>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+        <control type="button" id="304">
+          <width>200</width>
+          <height>68</height>
+          <label>Cancel</label>
+          <font>font13</font>
+          <align>center</align>
+          <aligny>center</aligny>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+      </control>
+    </control>
+  </controls>
+</window>

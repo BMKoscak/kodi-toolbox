@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+  <category label="Log Doctor">
+    <setting id="redact_sensitive_logs" type="bool" label="Redact SMB/HTTP passwords, API keys, and tokens" default="true"/>
+    <setting id="max_log_errors" type="enum" label="Maximum error entries to display" values="25|50|100" default="1"/>
+  </category>
+</settings>
