@@ -1,0 +1,63 @@
+# Kodi Media Center language file
+# Addon Name: Library & Artwork Doctor
+# Addon id: script.librarydoctor
+msgid ""
+msgstr ""
+"Project-Id-Version: script.librarydoctor\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Library & Artwork Doctor"
+msgstr ""
+
+msgctxt "#30001"
+msgid "General"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Audit & Safety"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Offline share guard threshold (% missing per share)"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Include TV episodes when checking missing files & duplicates"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Save text report to userdata/addon_data/script.librarydoctor/"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Full Library Health & Artwork Audit (Dry-Run)"
+msgstr ""
+
+msgctxt "#30011"
+msgid "NAS-Safe Dead File Check & Guarded Clean Library"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Find Duplicate Movies & TV Episodes"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Find Missing Posters & Fanart (Afterglow Wall Check)"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Scan Video Library for New Items"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Offline share detected — Clean blocked to protect library"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Library audit complete"
+msgstr ""

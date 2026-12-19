@@ -1,0 +1,79 @@
+# Kodi Media Center language file
+# Addon Name: Kodi Toolbox Hub & Afterglow Setup
+# Addon id: script.koditoolbox
+msgid ""
+msgstr ""
+"Project-Id-Version: script.koditoolbox\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Kodi Toolbox Hub & Afterglow Setup"
+msgstr ""
+
+msgctxt "#30001"
+msgid "General"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Hub & Afterglow Installer"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Use custom Late Show 1080i hub dialog"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Afterglow Repository zip URL (fallback built-in)"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Prompt to switch active skin after installing Afterglow"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Afterglow Setup: Install Afterglow Repository & Skin"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Install Curated Add-on Bundle (5 Profiles)"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Toolbox Launcher (Open or Install Any of the 13 Add-ons)"
+msgstr ""
+
+msgctxt "#30013"
+msgid "System & Afterglow Health Check Report"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Hub Settings"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Afterglow Repository installed and enabled"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Switch active skin to Afterglow now?"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Select a curated Kodi Toolbox bundle"
+msgstr ""
+
+msgctxt "#30018"
+msgid "No missing add-ons in selected bundle"
+msgstr ""
+
+msgctxt "#30019"
+msgid "Install queued for selected add-ons"
+msgstr ""
+
+msgctxt "#30020"
+msgid "Could not install Afterglow Repository"
+msgstr ""

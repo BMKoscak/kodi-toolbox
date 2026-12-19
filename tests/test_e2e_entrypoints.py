@@ -59,13 +59,16 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
                 dist_dir=dist_dir,
             )
 
-            # 1. Verify index.html -> repository zip link
+            # 1. Verify index.html -> BOTH root repository zip links
             with open(os.path.join(dist_dir, "index.html"), "r", encoding="utf-8") as f:
                 idx_html = f.read()
-            m = re.search(r'href="(repository\.[^"]+\.zip)"', idx_html)
-            self.assertIsNotNone(m)
-            repo_zip_path = os.path.join(dist_dir, m.group(1))
-            self.assertTrue(os.path.isfile(repo_zip_path))
+            found_zips = re.findall(r'href="(repository\.[^"]+\.zip)"', idx_html)
+            self.assertEqual(
+                sorted(found_zips),
+                ["repository.afterglow-1.0.0.zip", "repository.koditoolbox-3.0.0.zip"],
+            )
+            for zname in found_zips:
+                self.assertTrue(os.path.isfile(os.path.join(dist_dir, zname)))
 
             # 2. Verify addons.xml + addons.xml.md5 and extract every addon zip like Kodi
             with open(os.path.join(dist_dir, "zips", "addons.xml"), "rb") as f:
@@ -220,11 +223,40 @@ class TestZipInstallAndEntryPoints(unittest.TestCase):
             for qs in ("", "?action=category&id=classic_cinema", "?action=watchlist", "?action=custom_menu"):
                 exec_extracted("plugin.video.publicfeeds", "default.py", ["plugin://plugin.video.publicfeeds/", "1", qs])
 
+            # Test extracted script.koditoolbox (Hub WindowXML fallback & select actions)
+            xbmcgui.WindowXMLDialog.doModal = lambda self: setattr(self, "selected_action", 3)
+            exec_extracted("script.koditoolbox")
+
+            # Test extracted script.librarydoctor menu actions (audit & clean guard)
+            for choice in (0, 1, 2, 3, 4):
+                seq = iter([choice])
+                xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+                xbmcgui.Dialog.yesno = lambda self, *a, **kw: False
+                xbmc.executeJSONRPC = lambda payload: json.dumps(
+                    {
+                        "result": {
+                            "movies": [{"title": "Heat", "year": 1995, "file": "smb://nas/movies/Heat.mkv", "art": {}}],
+                            "tvshows": [{"title": "Andor", "year": 2022, "art": {}}],
+                            "episodes": [{"showtitle": "Andor", "tvshowid": 1, "season": 1, "episode": 1, "file": "smb://nas/tv/s1e1.mkv"}],
+                        }
+                    }
+                )
+                exec_extracted("script.librarydoctor")
+
+            # Test extracted script.subtitlesync menu action with real temp .srt
+            sub_path = os.path.join(temp_dir, "demo.srt")
+            with open(sub_path, "w", encoding="utf-8") as f:
+                f.write("1\n00:00:05,000 --> 00:00:07,000\nHello world\n")
+            seq = iter([3])
+            xbmcgui.Dialog.select = lambda self, *a, **kw: next(seq, -1)
+            xbmcgui.Dialog.browse = lambda self, *a, **kw: sub_path
+            exec_extracted("script.subtitlesync")
+
             # Test extracted plugin.video.fastbrowser routes
             for qs in ("", "?action=bookmarks", "?action=history", "?action=bookmark_add&title=Test&url=https%3A%2F%2Fexample.org"):
                 exec_extracted("plugin.video.fastbrowser", "default.py", ["plugin://plugin.video.fastbrowser/", "1", qs])
 
-            self.assertEqual(res["addon_count"], 11)
+            self.assertEqual(res["addon_count"], 15)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,16 @@ KEYMAP_PRESETS = {
             "blue_skip85": True,
         },
     },
+    "afterglow_master": {
+        "label": "Afterglow + Toolbox Master Remote (Hub, Picker, SubSync, Skip85)",
+        "bindings": {
+            "fullscreen_back_stops": True,
+            "red_toolbox_hub": True,
+            "yellow_global_whattowatch": True,
+            "green_subtitlesync": True,
+            "blue_skip85": True,
+        },
+    },
 }
 
 
@@ -54,19 +64,38 @@ def generate_keymap_xml(bindings: dict) -> str:
     """Build valid Kodi keymap XML for global & FullscreenVideo contexts."""
     root = ET.Element("keymap")
 
-    if bindings.get("red_whattowatch"):
+    glob_remote = {}
+    glob_kbd = {}
+    if bindings.get("red_toolbox_hub"):
+        glob_remote["red"] = "RunScript(script.koditoolbox)"
+        glob_kbd["f1"] = "RunScript(script.koditoolbox)"
+    elif bindings.get("red_whattowatch"):
+        glob_remote["red"] = "RunScript(script.whattowatch)"
+        glob_kbd["f1"] = "RunScript(script.whattowatch)"
+    if bindings.get("yellow_global_whattowatch"):
+        glob_remote["yellow"] = "RunScript(script.whattowatch)"
+        glob_kbd["f2"] = "RunScript(script.whattowatch)"
+
+    if glob_remote or glob_kbd:
         glob = ET.SubElement(root, "global")
-        r_el = ET.SubElement(glob, "remote")
-        ET.SubElement(r_el, "red").text = "RunScript(script.whattowatch)"
-        k_el = ET.SubElement(glob, "keyboard")
-        ET.SubElement(k_el, "f1").text = "RunScript(script.whattowatch)"
+        if glob_remote:
+            r_el = ET.SubElement(glob, "remote")
+            for k, v in glob_remote.items():
+                ET.SubElement(r_el, k).text = v
+        if glob_kbd:
+            k_el = ET.SubElement(glob, "keyboard")
+            for k, v in glob_kbd.items():
+                ET.SubElement(k_el, k).text = v
 
     fs_remote = {}
     fs_kbd = {}
     if bindings.get("fullscreen_back_stops"):
         fs_remote["back"] = "Stop"
         fs_kbd["backspace"] = "Stop"
-    if bindings.get("green_subtitles"):
+    if bindings.get("green_subtitlesync"):
+        fs_remote["green"] = "RunScript(script.subtitlesync)"
+        fs_kbd["f3"] = "RunScript(script.subtitlesync)"
+    elif bindings.get("green_subtitles"):
         fs_remote["green"] = "NextSubtitle"
         fs_kbd["f2"] = "NextSubtitle"
     if bindings.get("yellow_audio"):

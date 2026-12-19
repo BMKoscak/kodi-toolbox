@@ -26,13 +26,16 @@ ACCENT2 = (229, 84, 42)       # #E5542A
 ACCENT_WARM = (255, 207, 138) # #FFCF8A
 
 ADDON_SPECS = {
+    "koditoolbox": {"glyph": "hub_spark", "tint": (255, 106, 61)},
     "whattowatch": {"glyph": "dice_play", "tint": (255, 106, 61)},
     "quickbackup": {"glyph": "shield_vault", "tint": (255, 128, 76)},
     "autosubaudio": {"glyph": "wave_cc", "tint": (255, 106, 61)},
+    "subtitlesync": {"glyph": "sub_sync", "tint": (255, 134, 80)},
     "netcachetuner": {"glyph": "gauge", "tint": (255, 138, 84)},
     "publicfeeds": {"glyph": "archive_reel", "tint": (255, 106, 61)},
     "fastbrowser": {"glyph": "globe_play", "tint": (255, 118, 70)},
     "kodicleaner": {"glyph": "broom_spark", "tint": (255, 114, 66)},
+    "librarydoctor": {"glyph": "library_pulse", "tint": (255, 122, 72)},
     "introskipper": {"glyph": "skip_chapter", "tint": (255, 106, 61)},
     "webhookbridge": {"glyph": "bridge_pulse", "tint": (255, 124, 74)},
     "keymapdoctor": {"glyph": "remote_medic", "tint": (255, 110, 64)},
@@ -313,6 +316,29 @@ def _draw_glyph(c: Canvas, glyph: str, accent) -> None:
         c.fill_circle(128, 102, 7, BG_PANEL, 1.0)
         c.draw_segment(128, 138, 128, 170, 9, FG_IVORY, 1.0)
         c.draw_segment(112, 154, 144, 154, 9, FG_IVORY, 1.0)
+    elif glyph == "hub_spark":
+        # 2x2 Late Show control tiles + glowing spark tile
+        c.fill_rounded_rect(64, 64, 120, 120, 14, FG_IVORY, 1.0)
+        c.fill_rounded_rect(136, 64, 192, 120, 14, accent, 1.0)
+        c.fill_rounded_rect(64, 136, 120, 192, 14, FG_MUTED, 0.9)
+        c.stroke_rounded_rect(136, 136, 192, 192, 14, 8, FG_IVORY, 1.0)
+        c.fill_circle(164, 92, 11, BG_OUTER, 1.0)
+    elif glyph == "library_pulse":
+        # Media frame + diagnostic heartbeat pulse
+        c.stroke_rounded_rect(58, 70, 198, 186, 18, 8, FG_IVORY, 1.0)
+        c.draw_segment(78, 132, 104, 132, 8, accent, 1.0)
+        c.draw_segment(104, 132, 118, 98, 8, accent, 1.0)
+        c.draw_segment(118, 98, 138, 162, 8, accent, 1.0)
+        c.draw_segment(138, 162, 154, 122, 8, accent, 1.0)
+        c.draw_segment(154, 122, 178, 132, 8, accent, 1.0)
+    elif glyph == "sub_sync":
+        # Caption card + bidirectional timing sync arrows
+        c.stroke_rounded_rect(60, 74, 196, 150, 14, 8, FG_IVORY, 1.0)
+        c.fill_rounded_rect(82, 98, 174, 108, 4, FG_IVORY, 0.92)
+        c.fill_rounded_rect(96, 120, 160, 130, 4, FG_MUTED, 0.9)
+        c.draw_segment(76, 178, 180, 178, 8, accent, 1.0)
+        c.fill_triangle((64, 178), (88, 164), (88, 192), accent, 1.0)
+        c.fill_triangle((192, 178), (168, 164), (168, 192), accent, 1.0)
 
 
 def generate_icon(path: str, glyph: str, accent=ACCENT) -> None:
@@ -388,13 +414,16 @@ def generate_all(if_missing: bool = False) -> list:
 
     # Also ensure planned addon directories exist when called before addon code
     for folder in [
+        "script.koditoolbox",
         "script.whattowatch",
         "script.quickbackup",
         "service.autosubaudio",
+        "script.subtitlesync",
         "script.netcachetuner",
         "plugin.video.publicfeeds",
         "plugin.video.fastbrowser",
         "script.kodicleaner",
+        "script.librarydoctor",
         "service.introskipper",
         "service.webhookbridge",
         "script.keymapdoctor",

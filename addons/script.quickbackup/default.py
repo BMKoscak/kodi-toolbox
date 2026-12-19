@@ -199,6 +199,15 @@ def _run_check_missing_addons() -> None:
     if not missing:
         DIALOG.ok("All Add-ons Present", "Every add-on recorded in that backup is already installed.")
         return
+    if DIALOG.yesno(
+        f"{len(missing)} Missing Add-ons Found",
+        "Queue 1-click installation for all missing add-ons?\n"
+        "(Choose No to pick a single add-on from the list.)",
+    ):
+        for m in missing:
+            xbmc.executebuiltin(f"InstallAddon({m['addonid']})")
+        DIALOG.notification("Quick Backup", f"Queued {len(missing)} add-on installs", xbmcgui.NOTIFICATION_INFO)
+        return
     pick_labels = [f"{m.get('name') or m['addonid']} ({m['addonid']})" for m in missing]
     sel = DIALOG.select(f"{len(missing)} Missing Add-ons (Select to Install)", pick_labels)
     if sel >= 0:

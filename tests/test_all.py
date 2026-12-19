@@ -45,14 +45,18 @@ class TestRepoStructureAndBuild(unittest.TestCase):
     def test_all_python_and_xml_valid(self):
         expected_addons = [
             "repository.koditoolbox",
+            "repository.afterglow",
+            "script.koditoolbox",
             "script.whattowatch",
             "script.quickbackup",
             "service.autosubaudio",
             "service.introskipper",
+            "script.subtitlesync",
             "service.webhookbridge",
             "script.keymapdoctor",
             "script.netcachetuner",
             "script.kodicleaner",
+            "script.librarydoctor",
             "plugin.video.publicfeeds",
             "plugin.video.fastbrowser",
         ]
@@ -65,17 +69,21 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             self.assertEqual(root.attrib["id"], aid)
 
             icon_path = os.path.join(adir, "icon.png")
-            fanart_path = os.path.join(adir, "fanart.png")
             self.assertTrue(os.path.isfile(icon_path), f"Missing icon.png in {aid}")
-            self.assertTrue(os.path.isfile(fanart_path), f"Missing fanart.png in {aid}")
-
-            # Verify PNG magic + IHDR dimensions (256x256 icon, 1280x720 fanart)
             with open(icon_path, "rb") as f:
                 hdr = f.read(24)
             self.assertEqual(hdr[:8], b"\x89PNG\r\n\x1a\n")
             w, h = struct.unpack(">II", hdr[16:24])
+            if aid == "repository.afterglow":
+                self.assertEqual(root.attrib["version"], "1.0.0")
+                self.assertIn((w, h), {(256, 256), (512, 512)})
+                continue
+
+            self.assertEqual(root.attrib["version"], "3.0.0")
             self.assertEqual((w, h), (256, 256))
 
+            fanart_path = os.path.join(adir, "fanart.png")
+            self.assertTrue(os.path.isfile(fanart_path), f"Missing fanart.png in {aid}")
             with open(fanart_path, "rb") as f:
                 fhdr = f.read(24)
             self.assertEqual(fhdr[:8], b"\x89PNG\r\n\x1a\n")
@@ -107,16 +115,26 @@ class TestRepoStructureAndBuild(unittest.TestCase):
                 dist_dir=dist_dir,
                 github_repo="exampleuser/kodi-addon-repo",
             )
-            self.assertEqual(res["addon_count"], 11)
+            self.assertEqual(res["addon_count"], 15)
             self.assertEqual(res["base_url"], "https://exampleuser.github.io/kodi-addon-repo")
 
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, ".nojekyll")))
-            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-2.0.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-3.0.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.koditoolbox-3.0.0.zip.sha256")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.afterglow-1.0.0.zip")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "repository.afterglow-1.0.0.zip.sha256")))
+            self.assertTrue(os.path.isfile(os.path.join(dist_dir, "catalog.json")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "sitemap.xml")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "robots.txt")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "llms.txt")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "social-preview.png")))
             self.assertTrue(os.path.isfile(os.path.join(dist_dir, "screens", "screen-hub.svg")))
+
+            with open(os.path.join(dist_dir, "catalog.json"), "r", encoding="utf-8") as f:
+                catalog = json.load(f)
+            self.assertEqual(catalog["package_count"], 15)
+            self.assertEqual(len(catalog["repositories"]), 2)
+            self.assertEqual(len(catalog["bundles"]), 5)
 
             addons_xml_path = os.path.join(dist_dir, "zips", "addons.xml")
             md5_path = os.path.join(dist_dir, "zips", "addons.xml.md5")
@@ -130,25 +148,38 @@ class TestRepoStructureAndBuild(unittest.TestCase):
             # Check index.html SEO tags + Kodi CHTTPDirectory link safety
             with open(os.path.join(dist_dir, "index.html"), "r", encoding="utf-8") as f:
                 html_str = f.read()
-            self.assertIn('href="repository.koditoolbox-2.0.0.zip">repository.koditoolbox-2.0.0.zip</a>', html_str)
+            self.assertIn('href="repository.koditoolbox-3.0.0.zip">repository.koditoolbox-3.0.0.zip</a>', html_str)
+            self.assertIn('href="repository.afterglow-1.0.0.zip">repository.afterglow-1.0.0.zip</a>', html_str)
             self.assertIn('property="og:image"', html_str)
             self.assertIn('application/ld+json', html_str)
             self.assertIn('updateCacheCalc()', html_str)
             self.assertIn('updateKeymap()', html_str)
+            self.assertIn('applyBundle(', html_str)
+            self.assertIn('openModal(', html_str)
 
-            # Ensure repository zip is the ONLY relative non-# <a href> so CHTTPDirectory stays clean
+            # Ensure the TWO root repository zips are the ONLY relative non-# <a href> so CHTTPDirectory stays clean
             hrefs = re.findall(r'<a[^>]+href="([^"]+)"', html_str)
             relative_hrefs = [h for h in hrefs if not h.startswith(("#", "http://", "https://"))]
-            self.assertEqual(relative_hrefs, ["repository.koditoolbox-2.0.0.zip"])
+            self.assertEqual(
+                sorted(relative_hrefs),
+                ["repository.afterglow-1.0.0.zip", "repository.koditoolbox-3.0.0.zip"],
+            )
 
-            # Check zip POSIX paths and copied assets
+            # Check zip POSIX paths, .sha256 sidecars, and copied assets
             for aid in res["addons"]:
                 zdir = os.path.join(dist_dir, "zips", aid)
+                expected_ver = "1.0.0" if aid == "repository.afterglow" else "3.0.0"
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "addon.xml")))
                 self.assertTrue(os.path.isfile(os.path.join(zdir, "icon.png")))
-                self.assertTrue(os.path.isfile(os.path.join(zdir, "fanart.png")))
-                zpath = os.path.join(zdir, f"{aid}-2.0.0.zip")
+                if aid != "repository.afterglow":
+                    self.assertTrue(os.path.isfile(os.path.join(zdir, "fanart.png")))
+                zpath = os.path.join(zdir, f"{aid}-{expected_ver}.zip")
                 self.assertTrue(os.path.isfile(zpath))
+                self.assertTrue(os.path.isfile(zpath + ".sha256"))
+                with open(zpath, "rb") as f:
+                    actual_sha = hashlib.sha256(f.read()).hexdigest()
+                with open(zpath + ".sha256", "r", encoding="utf-8") as f:
+                    self.assertTrue(f.read().startswith(actual_sha + "  "))
                 with zipfile.ZipFile(zpath, "r") as zf:
                     names = zf.namelist()
                     self.assertTrue(all(n.startswith(f"{aid}/") for n in names))
@@ -657,6 +688,153 @@ class TestV20NewAddons(unittest.TestCase):
         self.assertNotIn("XYZ123", res["report"])
         self.assertNotIn("SECRET_TOK", res["report"])
         self.assertIn("smb://<redacted>@nas", res["report"])
+
+        # v3.0.0 Afterglow + Toolbox Master Remote preset
+        master_xml = doc.generate_keymap_xml(doc.KEYMAP_PRESETS["afterglow_master"]["bindings"])
+        mroot = ET.fromstring(master_xml)
+        self.assertEqual(mroot.find("global/remote/red").text, "RunScript(script.koditoolbox)")
+        self.assertEqual(mroot.find("global/remote/yellow").text, "RunScript(script.whattowatch)")
+        self.assertEqual(mroot.find("FullscreenVideo/remote/green").text, "RunScript(script.subtitlesync)")
+        self.assertEqual(mroot.find("FullscreenVideo/remote/blue").text, "Seek(85)")
+
+
+class TestV30NewAddons(unittest.TestCase):
+    def test_toolbox_hub_zip_safety_bundles_and_health(self):
+        import io
+
+        inst = load_addon_module("script.koditoolbox", "resources/lib/installer.py", "tb_inst")
+        self.assertEqual(inst.parse_kodi_major("21.1 (21.1.0)"), 21)
+        self.assertEqual(inst.parse_kodi_major("20.5 Nexus"), 20)
+
+        plan = inst.resolve_bundle_plan("afterglow_living_room", {"script.whattowatch"})
+        self.assertIn("repository.afterglow", plan["to_install"])
+        self.assertIn("script.whattowatch", plan["already_installed"])
+
+        report = inst.build_health_report(
+            {
+                "build_version": "21.1 (21.1.0)",
+                "active_skin": "skin.afterglow",
+                "installed_ids": {"repository.afterglow", "skin.afterglow", "script.koditoolbox", "service.autosubaudio"},
+                "free_memory": "2048 MB",
+                "packages_bytes": 5 * 1024 * 1024,
+                "temp_bytes": 1024 * 1024,
+            }
+        )
+        self.assertIn("skin.afterglow", report)
+        self.assertIn("Afterglow Repo   : Installed", report)
+        self.assertIn("5.0 MB", report)
+
+        # Safe zip extraction
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("repository.afterglow/addon.xml", '<addon id="repository.afterglow" version="1.0.0"/>')
+            zf.writestr("repository.afterglow/icon.png", b"PNGDATA")
+        with tempfile.TemporaryDirectory() as tmp:
+            extracted = inst.extract_addon_zip_safely(buf.getvalue(), tmp, "repository.afterglow")
+            self.assertTrue(os.path.isfile(os.path.join(extracted, "addon.xml")))
+
+        # Reject zip-slip / wrong root
+        evil = io.BytesIO()
+        with zipfile.ZipFile(evil, "w") as zf:
+            zf.writestr("repository.afterglow/../../evil.txt", "bad")
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                inst.extract_addon_zip_safely(evil.getvalue(), tmp, "repository.afterglow")
+
+        # Bootstrap via custom opener
+        class _Resp:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return self._payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res = inst.bootstrap_afterglow_repo_from_zip(
+                tmp,
+                urls=["https://example.org/repository.afterglow-1.0.0.zip"],
+                opener=lambda req, timeout=15: _Resp(buf.getvalue()),
+            )
+            self.assertTrue(res["ok"])
+            self.assertTrue(os.path.isfile(os.path.join(res["path"], "addon.xml")))
+
+    def test_library_doctor_offline_share_guard_duplicates_and_art(self):
+        la = load_addon_module("script.librarydoctor", "resources/lib/library_audit.py", "ld_audit")
+        self.assertEqual(la.extract_share_prefix("smb://nas/movies/SciFi/Dune.mkv"), "smb://nas/movies/")
+        self.assertEqual(la.extract_share_prefix("D:\\Movies\\Heat.mkv"), "D:/Movies/")
+
+        movies = [
+            {"title": "Dune", "year": 2021, "file": "smb://nas/movies/Dune.mkv", "art": {"poster": "p.jpg"}, "plot": "Spice", "uniqueid": {"imdb": "tt1160419"}},
+            {"title": "Dune (4K)", "year": 2021, "file": "smb://nas/movies/Dune4K.mkv", "art": {}, "plot": "", "uniqueid": {"imdb": "tt1160419"}},
+            {"title": "Local Film", "year": 2020, "file": "/mnt/local/film.mkv", "art": {"poster": "p.jpg", "fanart": "f.jpg"}, "plot": "Ok"},
+        ]
+        episodes = [
+            {"showtitle": "ShowX", "tvshowid": 1, "season": 1, "episode": 1, "file": "smb://nas/tv/s1e1.mkv"},
+            {"showtitle": "ShowX", "tvshowid": 1, "season": 1, "episode": 1, "file": "smb://nas/tv/s1e1_rep.mkv"},
+        ]
+        miss = la.audit_missing_files(movies, episodes, lambda p: p.startswith("/mnt/local/"), offline_threshold_pct=50)
+        self.assertFalse(miss["safe_to_clean"])
+        self.assertEqual(len(miss["offline_shares"]), 2)
+
+        art = la.audit_missing_artwork_and_meta(movies, [])
+        self.assertEqual(len(art["movie_gaps"]), 2)
+
+        dups = la.find_duplicates(movies, episodes)
+        self.assertEqual(len(dups["duplicate_movies"]), 1)
+        self.assertEqual(len(dups["duplicate_episodes"]), 1)
+
+        rep = la.format_audit_report(miss, art, dups)
+        self.assertIn("Clean Blocked", rep)
+        self.assertIn("Dune", rep)
+
+    def test_subtitle_sync_shift_fps_encoding_and_cleaner(self):
+        st = load_addon_module("script.subtitlesync", "resources/lib/sub_tools.py", "ss_tools")
+        sample = (
+            "1\n00:00:10,000 --> 00:00:12,000\nDownloaded from OpenSubtitles.org\n\n"
+            "2\n00:01:00,000 --> 00:01:02,000\n[Music playing]\nHello čćžšđ!\n"
+        )
+        shifted = st.shift_srt_timestamps(sample, -15000)
+        self.assertIn("00:00:00,000 --> 00:00:00,000", shifted)
+        self.assertIn("00:00:45,000 --> 00:00:47,000", shifted)
+
+        rescaled = st.rescale_srt_fps("1\n00:01:40,000 --> 00:01:42,000\nLine\n", 25.0, 20.0)
+        self.assertIn("00:02:05,000 --> 00:02:07,500", rescaled)
+
+        two_pt = st.rescale_two_point("1\n00:00:10,000 --> 00:00:12,000\nA\n\n2\n00:01:00,000 --> 00:01:02,000\nB\n", 10000, 12000, 60000, 62000)
+        self.assertIn("00:00:12,000 --> 00:00:14,000", two_pt)
+
+        cleaned = st.clean_srt_text(sample, strip_watermarks=True, strip_sdh=True)
+        self.assertEqual(cleaned["removed_cues"], 1)
+        self.assertNotIn("OpenSubtitles", cleaned["text"])
+        self.assertNotIn("[Music playing]", cleaned["text"])
+        self.assertIn("Hello čćžšđ!", cleaned["text"])
+
+        cp_raw = "1\n00:00:01,000 --> 00:00:02,000\nČeština & šuma žaba đak ćevap\n".encode("cp1250")
+        dec_txt, enc = st.decode_subtitle_bytes(cp_raw, fallback_encoding="cp1250")
+        self.assertEqual(enc, "cp1250")
+        self.assertIn("Čeština", dec_txt)
+
+        vtt = "WEBVTT\n\n00:01.500 --> 00:03.000\nHi there!\n"
+        self.assertIn("00:00:01,500 --> 00:00:03,000", st.vtt_to_srt(vtt))
+
+    def test_quickbackup_v30_afterglow_snapshot_expanded(self):
+        qb = load_addon_module("script.quickbackup", "resources/lib/backup_engine.py", "qb_v30")
+        with tempfile.TemporaryDirectory() as tmp:
+            for aid in ("repository.afterglow", "script.koditoolbox", "resource.images.moviegenreicons.afterglow"):
+                p = os.path.join(tmp, "addon_data", aid)
+                os.makedirs(p)
+                with open(os.path.join(p, "settings.xml"), "w", encoding="utf-8") as f:
+                    f.write("<settings/>")
+            rels = [rel for _, rel in qb.collect_afterglow_snapshot_files(tmp)]
+            self.assertIn("addon_data/repository.afterglow/settings.xml", rels)
+            self.assertIn("addon_data/script.koditoolbox/settings.xml", rels)
+            self.assertIn("addon_data/resource.images.moviegenreicons.afterglow/settings.xml", rels)
 
 
 if __name__ == "__main__":

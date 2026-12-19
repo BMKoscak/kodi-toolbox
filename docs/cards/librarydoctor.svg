@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" aria-label="Library &amp;amp; Artwork Doctor">
+  <defs>
+    <radialGradient id="cg" cx="85%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#FF6A3D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#141413" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="560" height="250" rx="18" fill="#141413" stroke="#2B2927" stroke-width="1.5"/>
+  <rect width="560" height="250" rx="18" fill="url(#cg)"/>
+  <rect x="28" y="0" width="76" height="4" rx="2" fill="#FF6A3D"/>
+  <rect x="28" y="22" width="144" height="24" rx="12" fill="#1F1E1C" stroke="#33312E" stroke-width="1"/>
+  <circle cx="44" cy="34" r="4" fill="#FF6A3D"/>
+  <text x="56" y="38.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#F2F0EC">NAS-SAFE GUARD</text>
+  <text x="28" y="74" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#F2F0EC">Library &amp;amp; Artwork Doctor</text>
+  <text x="28" y="96" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#A6A29B">Offline Share Guard · Duplicates · Poster Check</text>
+  
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
+        <rect x="44" y="132" width="150" height="74" rx="10" fill="#242321" stroke="#FF6A3D" stroke-opacity="0.6"/>
+        <text x="58" y="158" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#FF6A3D">SHARE GUARD</text>
+        <text x="58" y="182" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F2F0EC">Clean Blocked</text>
+        <rect x="206" y="132" width="150" height="74" rx="10" fill="#242321"/>
+        <text x="220" y="158" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A6A29B">DUPLICATES</text>
+        <text x="220" y="182" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F2F0EC">IMDB / SxxExx</text>
+        <rect x="368" y="132" width="148" height="74" rx="10" fill="#242321"/>
+        <text x="382" y="158" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#A6A29B">POSTER WALL</text>
+        <text x="382" y="182" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#F2F0EC">Art Audit</text>
+        
+</svg>

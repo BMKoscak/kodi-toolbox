@@ -23,7 +23,11 @@ LOCAL_IMPORT_ROOTS = {"resources", "default", "service", "context"}
 STDLIB_MODULES = getattr(sys, "stdlib_module_names", set()) | set(sys.builtin_module_names)
 
 
-def _check_png_size(path: str, expected_w: int, expected_h: int, errors: list) -> None:
+def _check_png_size(path: str, expected_sizes, errors: list) -> None:
+    if isinstance(expected_sizes, tuple) and len(expected_sizes) == 2 and isinstance(expected_sizes[0], int):
+        allowed = {expected_sizes}
+    else:
+        allowed = set(expected_sizes)
     if not os.path.isfile(path):
         errors.append(f"Missing PNG: {path}")
         return
@@ -33,8 +37,9 @@ def _check_png_size(path: str, expected_w: int, expected_h: int, errors: list) -
         errors.append(f"Invalid PNG header: {path}")
         return
     w, h = struct.unpack(">II", hdr[16:24])
-    if (w, h) != (expected_w, expected_h):
-        errors.append(f"PNG {path} dimensions {w}x{h} != {expected_w}x{expected_h}")
+    if (w, h) not in allowed:
+        expected_str = ", ".join(f"{ew}x{eh}" for ew, eh in sorted(allowed))
+        errors.append(f"PNG {path} dimensions {w}x{h} not in {{{expected_str}}}")
 
 
 def _check_po_file(po_path: str, errors: list) -> None:
@@ -104,9 +109,31 @@ def lint_all(config_path: str = CONFIG_PATH, addons_dir: str = ADDONS_DIR) -> li
 
         aid = root.attrib.get("id", "")
         ver = root.attrib.get("version", "")
+        is_repo_pkg = aid.startswith("repository.")
+        is_companion_repo = is_repo_pkg and aid != repo_id
+
         if aid != entry:
             errors.append(f"Addon folder '{entry}' != addon.xml id '{aid}'")
-        if ver != expected_version:
+        if is_companion_repo:
+            if not re.match(r"^\d+\.\d+\.\d+$", ver):
+                errors.append(f"{aid}: invalid companion repository version '{ver}'")
+            repo_ext = None
+            for ext in root.findall("extension"):
+                if ext.attrib.get("point") == "xbmc.addon.repository":
+                    repo_ext = ext
+                    break
+            if repo_ext is None:
+                errors.append(f"{aid}: missing xbmc.addon.repository extension")
+            else:
+                dirs = repo_ext.findall("dir")
+                if not dirs:
+                    errors.append(f"{aid}: companion repository must define at least one <dir>")
+                for d_el in dirs:
+                    for req in ("info", "checksum", "datadir"):
+                        sub = d_el.find(req)
+                        if sub is None or not (sub.text or "").strip():
+                            errors.append(f"{aid}: <dir> missing <{req}>")
+        elif ver != expected_version:
             errors.append(f"{aid}: version '{ver}' != repo_version '{expected_version}'")
 
         meta_ext = None
@@ -114,6 +141,7 @@ def lint_all(config_path: str = CONFIG_PATH, addons_dir: str = ADDONS_DIR) -> li
             if ext.attrib.get("point") == "xbmc.addon.metadata":
                 meta_ext = ext
                 break
+        declares_fanart = False
         if meta_ext is None:
             errors.append(f"{aid}: missing xbmc.addon.metadata extension")
         else:
@@ -122,18 +150,32 @@ def lint_all(config_path: str = CONFIG_PATH, addons_dir: str = ADDONS_DIR) -> li
                 if el is None or not (el.text or "").strip():
                     errors.append(f"{aid}: missing metadata <{req_tag}>")
             assets = meta_ext.find("assets")
-            if assets is None or assets.find("icon") is None or assets.find("fanart") is None:
-                errors.append(f"{aid}: missing <assets><icon>/<fanart>")
-            if aid != repo_id:
+            if assets is None or assets.find("icon") is None:
+                errors.append(f"{aid}: missing <assets><icon>")
+            else:
+                declares_fanart = assets.find("fanart") is not None
+                if not is_companion_repo and not declares_fanart:
+                    errors.append(f"{aid}: missing <assets><fanart>")
+            if not is_repo_pkg:
                 for extra_tag in ("license", "website", "source", "news"):
                     el = meta_ext.find(extra_tag)
                     if el is None or not (el.text or "").strip():
                         errors.append(f"{aid}: missing metadata <{extra_tag}>")
+            elif is_companion_repo:
+                for extra_tag in ("license", "website", "source"):
+                    el = meta_ext.find(extra_tag)
+                    if el is None or not (el.text or "").strip():
+                        errors.append(f"{aid}: missing metadata <{extra_tag}>")
 
-        _check_png_size(os.path.join(adir, "icon.png"), 256, 256, errors)
-        _check_png_size(os.path.join(adir, "fanart.png"), 1280, 720, errors)
+        if is_companion_repo:
+            _check_png_size(os.path.join(adir, "icon.png"), {(256, 256), (512, 512)}, errors)
+            if declares_fanart:
+                _check_png_size(os.path.join(adir, "fanart.png"), (1280, 720), errors)
+        else:
+            _check_png_size(os.path.join(adir, "icon.png"), (256, 256), errors)
+            _check_png_size(os.path.join(adir, "fanart.png"), (1280, 720), errors)
 
-        if aid != repo_id:
+        if not is_repo_pkg:
             settings_xml = os.path.join(adir, "resources", "settings.xml")
             if not os.path.isfile(settings_xml):
                 errors.append(f"{aid}: missing resources/settings.xml")

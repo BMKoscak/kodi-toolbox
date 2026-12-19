@@ -2,6 +2,25 @@
 
 All notable changes to **Kodi Toolbox Repository** (`repository.koditoolbox`) are documented here.
 
+## [3.0.0] — 2026-12-19
+
+### Added
+- **Official Afterglow Repository Companion (`repository.afterglow` `v1.0.0`)**: Bundled verbatim from `BMKoscak/afterglow` (`GPL-3.0-or-later`, Nexus `20.x` & Omega `21+` multi-`<dir>`) and installable **3 ways**:
+  1. Direct from the **same Kodi File Manager source** (`https://thebenn.me/kodi-toolbox/` → `repository.afterglow-1.0.0.zip`).
+  2. Inside **Kodi Toolbox Repository → Add-on repository → Afterglow Repository**.
+  3. **1-Click Setup Wizard** inside the new `Kodi Toolbox Hub` add-on (installs `repository.afterglow`, `skin.afterglow`, and optionally switches active skin).
+- **Kodi Toolbox Hub & Afterglow Setup (`script.koditoolbox`)**: Unified Late Show control center with a custom 1080i `WindowXMLDialog`, 1-click Afterglow Repository & Skin installer (with verified direct-zip bootstrap), 5 curated bundle profiles, 13-add-on launcher, and live system health diagnostics.
+- **Library & Artwork Doctor (`script.librarydoctor`)**: Audits movies & TV shows for missing files, guards `VideoLibrary.Clean` when SMB/NFS/mount shares appear offline (preventing accidental library wipes), detects duplicate movies (`IMDB`/`TMDB`/title+year) & TV episodes, and checks Afterglow Poster Wall artwork gaps.
+- **Subtitle Sync & SRT Cleaner (`script.subtitlesync`)**: Shifts sidecar `.srt`/`.vtt` timing (`±ms`), rescales progressive PAL/NTSC FPS drift (`23.976 ↔ 24 ↔ 25 fps`) + two-point sync, repairs Central European `CP1250`/`ISO-8859-2` mojibake (`č/ć/ž/š/đ`) to UTF-8, strips watermark ads & optional SDH cues, and saves automatic `.bak` backups.
+- **`.sha256` Checksum Sidecars & `dist/catalog.json` API**: Every packaged zip now emits a SHA-256 sidecar, and the build generates a machine-readable `catalog.json` manifest listing all 15 packages, bundles, and repository zips.
+- **Interactive Showcase Upgrades (`https://thebenn.me/kodi-toolbox/`)**: Dual repo zip buttons, Afterglow Duo install guide, 5-profile Bundle Recommender, and click-to-inspect Add-on Detail Modal showing changelogs, sizes, and SHA-256 hashes.
+
+### Changed
+- **Quick Settings Backup (`script.quickbackup`)**: Expanded Afterglow Snapshot to also cover `repository.afterglow`, Afterglow icon packs, and `script.koditoolbox`, plus added a 1-click batch install prompt for missing add-ons.
+- **Remote Keymap Studio (`script.keymapdoctor`)**: Added `Afterglow + Toolbox Master Remote` preset mapping Hub, What to Watch, Subtitle Sync, and `+85s` Intro Skip.
+- **Static Linter (`tools/lint_addons.py`)**: Extended to validate companion `repository.*` packages (`repository.afterglow` at `1.0.0`, `512×512` icon, multi-`<dir>` repository XML) while enforcing strict `3.0.0` rules across all 13 Toolbox add-ons.
+- Bumped all 13 Toolbox add-ons and `repository.koditoolbox` to `3.0.0` (15 total packages).
+
 ## [2.0.0] — 2026-12-18
 
 ### Added

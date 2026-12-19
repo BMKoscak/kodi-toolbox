@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+  <defaultcontrol always="true">301</defaultcontrol>
+  <coordinates>
+    <system>1</system>
+    <posx>0</posx>
+    <posy>0</posy>
+  </coordinates>
+  <controls>
+    <control type="image">
+      <left>0</left>
+      <top>0</top>
+      <width>1920</width>
+      <height>1080</height>
+      <texture colordiffuse="D80A0A0A">white.png</texture>
+    </control>
+
+    <control type="group">
+      <left>220</left>
+      <top>140</top>
+      <width>1480</width>
+      <height>800</height>
+
+      <control type="image">
+        <left>0</left>
+        <top>0</top>
+        <width>1480</width>
+        <height>800</height>
+        <texture colordiffuse="FA141413">white.png</texture>
+      </control>
+
+      <control type="image">
+        <left>56</left>
+        <top>0</top>
+        <width>200</width>
+        <height>6</height>
+        <texture colordiffuse="FFFF6A3D">white.png</texture>
+      </control>
+
+      <control type="label">
+        <left>56</left>
+        <top>46</top>
+        <width>1200</width>
+        <height>34</height>
+        <font>font12</font>
+        <textcolor>FFFF6A3D</textcolor>
+        <label>KODI TOOLBOX  ·  V3.0.0 CONTROL CENTER</label>
+      </control>
+
+      <control type="label" id="101">
+        <left>56</left>
+        <top>84</top>
+        <width>1368</width>
+        <height>72</height>
+        <font>font30</font>
+        <textcolor>FFF2F0EC</textcolor>
+        <label>Kodi Toolbox Hub &amp; Afterglow Setup</label>
+      </control>
+
+      <control type="label" id="102">
+        <left>56</left>
+        <top>164</top>
+        <width>1368</width>
+        <height>42</height>
+        <font>font13</font>
+        <textcolor>FFA6A29B</textcolor>
+        <label></label>
+      </control>
+
+      <control type="textbox" id="103">
+        <left>56</left>
+        <top>226</top>
+        <width>1368</width>
+        <height>220</height>
+        <font>font13</font>
+        <textcolor>FFD9D5CE</textcolor>
+        <label></label>
+      </control>
+
+      <control type="grouplist" id="300">
+        <left>56</left>
+        <top>490</top>
+        <width>1368</width>
+        <height>260</height>
+        <orientation>vertical</orientation>
+        <itemgap>14</itemgap>
+
+        <control type="button" id="301">
+          <width>1368</width>
+          <height>62</height>
+          <label>Afterglow Setup: Install Afterglow Repository &amp; Skin</label>
+          <font>font13</font>
+          <align>left</align>
+          <aligny>center</aligny>
+          <textoffsetx>28</textoffsetx>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+
+        <control type="button" id="302">
+          <width>1368</width>
+          <height>62</height>
+          <label>Install Curated Add-on Bundle (5 Profiles)</label>
+          <font>font13</font>
+          <align>left</align>
+          <aligny>center</aligny>
+          <textoffsetx>28</textoffsetx>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+
+        <control type="button" id="303">
+          <width>1368</width>
+          <height>62</height>
+          <label>Toolbox Launcher (Open or Install Any of the 13 Add-ons)</label>
+          <font>font13</font>
+          <align>left</align>
+          <aligny>center</aligny>
+          <textoffsetx>28</textoffsetx>
+          <textcolor>FFF2F0EC</textcolor>
+          <focusedcolor>FF0A0A0A</focusedcolor>
+          <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+          <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+        </control>
+
+        <control type="grouplist">
+          <width>1368</width>
+          <height>62</height>
+          <orientation>horizontal</orientation>
+          <itemgap>16</itemgap>
+          <control type="button" id="304">
+            <width>676</width>
+            <height>62</height>
+            <label>System &amp; Afterglow Health Check</label>
+            <font>font13</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FFF2F0EC</textcolor>
+            <focusedcolor>FF0A0A0A</focusedcolor>
+            <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+            <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+          </control>
+          <control type="button" id="305">
+            <width>676</width>
+            <height>62</height>
+            <label>Close Hub</label>
+            <font>font13</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FFF2F0EC</textcolor>
+            <focusedcolor>FF0A0A0A</focusedcolor>
+            <texturefocus colordiffuse="FFFF6A3D">white.png</texturefocus>
+            <texturenofocus colordiffuse="FF242321">white.png</texturenofocus>
+          </control>
+        </control>
+      </control>
+    </control>
+  </controls>
+</window>

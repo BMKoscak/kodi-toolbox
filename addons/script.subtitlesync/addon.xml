@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="script.subtitlesync" name="Subtitle Sync &amp; SRT Cleaner" version="3.0.0" provider-name="BMKoscak">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.python.script" library="default.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Shift timing, rescale FPS drift, convert VTT/CP1250 to UTF-8 &amp; strip subtitle ads</summary>
+    <description lang="en_GB">Fix out-of-sync sidecar .srt and .vtt subtitles directly inside Kodi on local or SMB/NFS shares. Shift timestamps permanently, rescale progressive PAL/NTSC FPS drift (23.976 / 24 / 25 fps), repair Central European CP1250/ISO-8859-2 mojibake to clean UTF-8, strip watermark/spam cues and optional SDH tags, with automatic .bak backups. Pure Python 3 stdlib.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <website>https://thebenn.me/kodi-toolbox/</website>
+    <source>https://github.com/BMKoscak/kodi-toolbox</source>
+    <news>3.0.0: Initial release with timestamp shifting, 23.976/24/25 fps drift rescaling, two-point sync, WebVTT-to-SRT conversion, CP1250/UTF-8 repair, ad/SDH cleaning, and automatic .bak restore.</news>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.png</fanart>
+    </assets>
+  </extension>
+</addon>

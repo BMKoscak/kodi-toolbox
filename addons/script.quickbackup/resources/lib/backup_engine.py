@@ -137,7 +137,15 @@ def collect_afterglow_snapshot_files(userdata_dir: str) -> list:
                     files.append((full, rel))
 
     add_tree(os.path.join(userdata_dir, "keymaps"))
-    for aid in ("skin.afterglow", "screensaver.afterglow", "resource.uisounds.afterglow"):
+    for aid in (
+        "skin.afterglow",
+        "screensaver.afterglow",
+        "resource.uisounds.afterglow",
+        "repository.afterglow",
+        "resource.images.moviegenreicons.afterglow",
+        "resource.images.weathericons.afterglow",
+        "script.koditoolbox",
+    ):
         add_tree(os.path.join(userdata_dir, "addon_data", aid))
     return files
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="repository.afterglow" name="Afterglow Repository" version="1.0.0" provider-name="Benjamin Koščak">
+  <extension point="xbmc.addon.repository" name="Afterglow Repository">
+    <dir minversion="20.0.0" maxversion="20.9.9">
+      <info compressed="false">https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/nexus/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/nexus/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/nexus/</datadir>
+      <hashes>false</hashes>
+    </dir>
+    <dir minversion="21.0.0">
+      <info compressed="false">https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/omega/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/omega/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/BMKoscak/afterglow/main/docs/kodi-repo/omega/</datadir>
+      <hashes>false</hashes>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Afterglow for Kodi — the Late Show skin and screensaver, with automatic updates</summary>
+    <description lang="en_GB">Install this once, then install the Afterglow skin from it (Add-ons → Install from repository → Afterglow Repository → Look and feel → Skin). The Late Show screensaver, interface sounds, genre icons and weather icons come along automatically, and everything updates itself.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <website>https://thebenn.me/afterglow/</website>
+    <source>https://github.com/BMKoscak/afterglow</source>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>

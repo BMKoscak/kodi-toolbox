@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.koditoolbox" name="Kodi Toolbox Repository" version="2.0.0" provider-name="BMKoscak">
+<addon id="repository.koditoolbox" name="Kodi Toolbox Repository" version="3.0.0" provider-name="BMKoscak">
   <extension point="xbmc.addon.repository" name="Kodi Toolbox Repository">
     <dir minversion="19.0.0">
       <info compressed="false">https://thebenn.me/kodi-toolbox/zips/addons.xml</info>
@@ -9,8 +9,8 @@
     </dir>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">10 fast, zero-bloat Kodi 19-22 add-ons for LibreELEC, Android TV, PC &amp; the Afterglow skin</summary>
-    <description lang="en_GB">A lightweight, pure-Python Kodi 19-22 repository featuring 10 living-room power tools: What to Watch Randomizer, Quick Settings Backup &amp; Restore, Per-Show Audio &amp; Subtitle Memory, Smart Intro &amp; Credits Skipper, Smart Home &amp; Phone Remote Bridge, Remote Keymap Studio &amp; Log Doctor, Network &amp; Cache Tuner, Storage &amp; Thumbnail Cleaner, Public Feeds &amp; Archive Browser, and Fast In-Kodi Web &amp; Video Browser.</description>
+    <summary lang="en_GB">13 fast, zero-bloat Kodi 19-22 add-ons + 1-click Afterglow Repository setup for LibreELEC, Android TV &amp; PC</summary>
+    <description lang="en_GB">A lightweight, pure-Python Kodi 19-22 repository featuring 13 living-room power tools and the bundled official Afterglow Repository installer: Kodi Toolbox Hub &amp; Afterglow Setup, Library &amp; Artwork Doctor, Subtitle Sync &amp; SRT Cleaner, What to Watch Randomizer, Quick Settings Backup &amp; Restore, Per-Show Audio &amp; Subtitle Memory, Smart Intro &amp; Credits Skipper, Smart Home &amp; Phone Remote Bridge, Remote Keymap Studio &amp; Log Doctor, Network &amp; Cache Tuner, Storage &amp; Thumbnail Cleaner, Public Feeds &amp; Archive Browser, and Fast In-Kodi Web &amp; Video Browser.</description>
     <platform>all</platform>
     <assets>
       <icon>icon.png</icon>

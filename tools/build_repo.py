@@ -22,17 +22,54 @@ EXCLUDED_EXTS = {".pyc", ".pyo"}
 EXCLUDED_FILES = {".DS_Store", "Thumbs.db"}
 
 ADDON_CATEGORIES = {
+    "script.koditoolbox": "hub",
+    "repository.afterglow": "afterglow",
     "script.whattowatch": "playback",
     "service.autosubaudio": "playback",
     "service.introskipper": "playback",
+    "script.subtitlesync": "playback",
     "script.quickbackup": "maintenance",
     "script.netcachetuner": "maintenance",
     "script.kodicleaner": "maintenance",
+    "script.librarydoctor": "maintenance",
     "service.webhookbridge": "remote",
     "script.keymapdoctor": "remote",
     "plugin.video.publicfeeds": "media",
     "plugin.video.fastbrowser": "media",
 }
+
+BUNDLE_PROFILES_META = [
+    {
+        "key": "afterglow_living_room",
+        "label": "Afterglow Living Room",
+        "desc": "Afterglow Repository + Spotlight Randomizer, Backup, Keymaps & Subtitle Sync",
+        "addons": ["repository.afterglow", "script.koditoolbox", "script.whattowatch", "script.quickbackup", "script.keymapdoctor", "script.subtitlesync"],
+    },
+    {
+        "key": "binge_anime",
+        "label": "Anime & Series Binge",
+        "desc": "Auto Audio/Sub Memory, Intro Skipper (+85s), Subtitle Sync & What to Watch",
+        "addons": ["service.autosubaudio", "service.introskipper", "script.subtitlesync", "script.whattowatch"],
+    },
+    {
+        "key": "nas_performance",
+        "label": "4K NAS & Maintenance",
+        "desc": "Cache Tuner, Storage Cleaner, Library & Artwork Doctor + Quick Backup",
+        "addons": ["script.netcachetuner", "script.kodicleaner", "script.librarydoctor", "script.quickbackup"],
+    },
+    {
+        "key": "cord_cutter_smart",
+        "label": "Streaming & Smart Home",
+        "desc": "Public Feeds, Fast In-Kodi Browser & Smart Home Webhook / LAN Remote",
+        "addons": ["plugin.video.publicfeeds", "plugin.video.fastbrowser", "service.webhookbridge"],
+    },
+    {
+        "key": "complete_suite",
+        "label": "Complete Suite (14)",
+        "desc": "All 13 Kodi Toolbox add-ons + official Afterglow Repository",
+        "addons": list(ADDON_CATEGORIES.keys()),
+    },
+]
 
 
 def load_config(config_path: str = CONFIG_PATH) -> dict:
@@ -112,12 +149,30 @@ def parse_addon_metadata(addon_dir: str) -> dict:
     name = root.attrib.get("name", addon_id)
     provider = root.attrib.get("provider-name", "")
     summary = ""
+    description = ""
+    news = ""
+    license_name = ""
+    website = ""
+    source = ""
     provides = ""
     for ext in root.findall("extension"):
         if ext.attrib.get("point") == "xbmc.addon.metadata":
-            s_el = ext.find("summary")
-            if s_el is not None and s_el.text:
-                summary = s_el.text.strip()
+            for tag in ("summary", "description", "news", "license", "website", "source"):
+                el = ext.find(tag)
+                if el is not None and el.text:
+                    val = el.text.strip()
+                    if tag == "summary":
+                        summary = val
+                    elif tag == "description":
+                        description = val
+                    elif tag == "news":
+                        news = val
+                    elif tag == "license":
+                        license_name = val
+                    elif tag == "website":
+                        website = val
+                    elif tag == "source":
+                        source = val
         p_el = ext.find("provides")
         if p_el is not None and p_el.text:
             provides = p_el.text.strip()
@@ -127,6 +182,11 @@ def parse_addon_metadata(addon_dir: str) -> dict:
         "name": name,
         "provider": provider,
         "summary": summary,
+        "description": description or summary,
+        "news": news,
+        "license": license_name,
+        "website": website,
+        "source": source,
         "provides": provides or ("repository" if addon_id.startswith("repository.") else "service"),
         "category": ADDON_CATEGORIES.get(addon_id, "maintenance"),
         "dir": addon_dir,
@@ -154,15 +214,52 @@ def package_addon_zip(addon_dir: str, addon_id: str, version: str, out_dir: str)
     return zip_path
 
 
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
     repo_id = config["repo_id"]
     repo_version = config["repo_version"]
     repo_name = config["repo_name"]
     repo_zip = f"{repo_id}-{repo_version}.zip"
+    afterglow_meta = next((m for m in addons_meta if m["id"] == "repository.afterglow"), None)
+    afterglow_zip = (
+        f"repository.afterglow-{afterglow_meta['version']}.zip" if afterglow_meta else "repository.afterglow-1.0.0.zip"
+    )
     source_url = config.get("source_url", "https://github.com/BMKoscak/kodi-toolbox").rstrip("/")
     canonical_base = base_url.rstrip("/")
 
-    utility_addons = [m for m in addons_meta if m["id"] != repo_id]
+    showcase_addons = [m for m in addons_meta if m["id"] != repo_id]
+    utility_count = sum(1 for m in showcase_addons if not m["id"].startswith("repository."))
+
+    # Inline metadata dictionary for the click-to-inspect modal (no external fetch required)
+    modal_data = {}
+    for m in showcase_addons:
+        modal_data[m["id"]] = {
+            "id": m["id"],
+            "name": m["name"],
+            "version": m["version"],
+            "provider": m["provider"],
+            "provides": m["provides"],
+            "category": m["category"],
+            "license": m.get("license") or "MIT",
+            "summary": m["summary"],
+            "description": m.get("description") or m["summary"],
+            "news": m.get("news") or "",
+            "size_kb": round((m.get("zip_size") or 0) / 1024, 1),
+            "sha256": m.get("zip_sha256") or "",
+            "zip_url": f"{canonical_base}/zips/{m['id']}/{m['id']}-{m['version']}.zip",
+            "website": m.get("website") or canonical_base + "/",
+            "source": m.get("source") or source_url,
+        }
 
     json_ld = {
         "@context": "https://schema.org",
@@ -170,7 +267,7 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
             {
                 "@type": "SoftwareApplication",
                 "name": repo_name,
-                "alternateName": [repo_id, "Kodi Toolbox"],
+                "alternateName": [repo_id, "Kodi Toolbox", "Afterglow Repository Installer"],
                 "description": config.get("description", config.get("summary", "")),
                 "applicationCategory": "MultimediaApplication",
                 "applicationSubCategory": "Kodi Add-on Repository",
@@ -192,8 +289,8 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
             },
             {
                 "@type": "ItemList",
-                "name": "Included Kodi Add-ons",
-                "numberOfItems": len(utility_addons),
+                "name": "Included Kodi Add-ons & Companion Repositories",
+                "numberOfItems": len(showcase_addons),
                 "itemListElement": [
                     {
                         "@type": "ListItem",
@@ -202,12 +299,20 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
                         "description": m["summary"],
                         "url": f"{canonical_base}/#addons",
                     }
-                    for idx, m in enumerate(utility_addons)
+                    for idx, m in enumerate(showcase_addons)
                 ],
             },
             {
                 "@type": "FAQPage",
                 "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "How do I install the Afterglow Repository alongside Kodi Toolbox?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": f"Add {canonical_base}/ in Kodi File Manager -> Add source, then pick {afterglow_zip} directly next to {repo_zip} — or install it from inside Kodi Toolbox Repository or in 1 click from Kodi Toolbox Hub.",
+                        },
+                    },
                     {
                         "@type": "Question",
                         "name": "Which Kodi versions does Kodi Toolbox support?",
@@ -216,50 +321,56 @@ def render_index_html(config: dict, base_url: str, addons_meta: list) -> str:
                             "text": "Kodi 19 Matrix, Kodi 20 Nexus, Kodi 21 Omega, and Kodi 22 Piers across LibreELEC, CoreELEC, Android TV, Fire TV, Nvidia Shield, Windows, macOS, and Linux using pure Python 3 stdlib.",
                         },
                     },
-                    {
-                        "@type": "Question",
-                        "name": "How do I install Kodi Toolbox on LibreELEC or Fire TV without a USB stick?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": f"Add {canonical_base}/ in Kodi Settings -> File Manager -> Add source, then go to Add-ons -> Install from zip file and select {repo_zip}.",
-                        },
-                    },
                 ],
             },
         ],
     }
 
     cards_html = []
-    for meta in utility_addons:
-        search_blob = f"{meta['name']} {meta['id']} {meta['summary']} {meta['provides']}".lower()
+    for meta in showcase_addons:
+        search_blob = f"{meta['name']} {meta['id']} {meta['summary']} {meta['provides']} {meta['category']}".lower()
+        is_ag = meta["id"] == "repository.afterglow"
+        extra_cls = " afterglow-card" if is_ag else ""
+        tag_cls = "tag" if is_ag else "tag dark"
         cards_html.append(
-            f'        <article class="addon-card" data-cat="{html.escape(meta["category"])}" data-search="{html.escape(search_blob)}">\n'
-            f'          <div class="addon-top"><span class="tag dark">{html.escape(meta["provides"].upper())}</span><code>v{html.escape(meta["version"])}</code></div>\n'
+            f'        <article class="addon-card{extra_cls}" data-id="{html.escape(meta["id"])}" '
+            f'data-cat="{html.escape(meta["category"])}" data-search="{html.escape(search_blob)}" '
+            f'onclick="openModal(\'{html.escape(meta["id"])}\')" tabindex="0" role="button">\n'
+            f'          <div class="addon-top"><span class="{tag_cls}">{html.escape(meta["provides"].upper())}</span><code>v{html.escape(meta["version"])}</code></div>\n'
             f'          <h3>{html.escape(meta["name"])}</h3>\n'
             f'          <p class="mono-id">{html.escape(meta["id"])}</p>\n'
             f'          <p class="addon-desc">{html.escape(meta["summary"])}</p>\n'
+            f'          <div class="card-foot"><span>{round((meta.get("zip_size") or 0) / 1024, 1)} KB</span><span>Inspect →</span></div>\n'
             '        </article>'
         )
     cards_block = "\n".join(cards_html)
 
+    bundle_btns_html = []
+    for b in BUNDLE_PROFILES_META:
+        bundle_btns_html.append(
+            f'      <button class="bbtn" onclick="applyBundle(\'{b["key"]}\',this)">'
+            f'<strong>{html.escape(b["label"])}</strong><span>{html.escape(b["desc"])}</span></button>'
+        )
+    bundle_block = "\n".join(bundle_btns_html)
+
     # IMPORTANT: Keep plain <a class="repo-zip" href="repository...zip">repository...zip</a>
     # with no nested HTML tags inside <a>, and avoid any other relative file links
-    # so Kodi's CHTTPDirectory File Manager lists and installs the repository zip cleanly.
+    # so Kodi's CHTTPDirectory File Manager lists both installable repository zips cleanly.
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(repo_name)} — 10 Fast, Zero-Bloat Add-ons for Kodi 19–22, LibreELEC &amp; Afterglow</title>
+<title>{html.escape(repo_name)} — {utility_count} Fast Add-ons + Afterglow Repository for Kodi 19–22</title>
 <meta name="description" content="{html.escape(config.get('description', ''))}">
-<meta name="keywords" content="Kodi repository, Kodi addons, Kodi 21 Omega, Kodi 22 Piers, LibreELEC, CoreELEC, Afterglow Kodi skin, Kodi intro skipper, Kodi Home Assistant webhook, Kodi keymap generator, Kodi cache tuner, Kodi thumbnail cleaner, Kodi web browser">
+<meta name="keywords" content="Kodi repository, Afterglow repository, Kodi addons, Kodi 21 Omega, Kodi 22 Piers, LibreELEC, CoreELEC, Afterglow Kodi skin, Kodi intro skipper, Kodi subtitle sync, Kodi library doctor, Kodi Home Assistant webhook, Kodi cache tuner, Kodi thumbnail cleaner">
 <meta name="author" content="{html.escape(config.get('author', 'BMKoscak'))}">
 <meta name="theme-color" content="#0A0A0A">
 <link rel="canonical" href="{html.escape(canonical_base)}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(repo_name)}">
 <meta property="og:url" content="{html.escape(canonical_base)}/">
-<meta property="og:title" content="{html.escape(repo_name)} — 10 Kodi 19–22 Tools &amp; Afterglow Companion">
+<meta property="og:title" content="{html.escape(repo_name)} — {utility_count} Kodi 19–22 Tools &amp; Afterglow Repository">
 <meta property="og:description" content="{html.escape(config.get('summary', ''))}">
 <meta property="og:image" content="{html.escape(canonical_base)}/social-preview.png">
 <meta property="og:image:width" content="1280">
@@ -300,18 +411,20 @@ nav .gh:hover {{ border-color:var(--text) }}
 .hero {{ position:relative; min-height:92vh; display:flex; align-items:center; padding:110px var(--pad) 60px; overflow:hidden }}
 .hero::before {{ content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--a1); transform-origin:top; animation:draw 1.2s cubic-bezier(.2,.8,.2,1) both }}
 @keyframes draw {{ from{{transform:scaleY(0)}} }}
-.hero-copy {{ position:relative; z-index:3; max-width:650px }}
+.hero-copy {{ position:relative; z-index:3; max-width:720px }}
 .kicker {{ display:flex; align-items:center; gap:12px; color:var(--muted); font:500 12px 'JetBrains Mono',monospace; letter-spacing:.06em; text-transform:uppercase }}
 .kicker::before {{ content:''; width:9px; height:9px; border-radius:50%; background:var(--a1); animation:blink 1.4s steps(2) infinite }}
 @keyframes blink {{ 50%{{opacity:.2}} }}
-h1 {{ font-size:clamp(54px,8.6vw,122px); font-weight:800; letter-spacing:-.06em; line-height:.9; margin:20px 0 22px }}
+h1 {{ font-size:clamp(54px,8.2vw,116px); font-weight:800; letter-spacing:-.06em; line-height:.9; margin:20px 0 22px }}
 h1 i {{ font-style:normal; color:var(--a1) }}
-.lead {{ font-size:clamp(17px,1.55vw,21px); line-height:1.55; color:#CFCBC4; max-width:560px }}
+.lead {{ font-size:clamp(17px,1.5vw,20px); line-height:1.55; color:#CFCBC4; max-width:610px }}
 .ctas {{ display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; align-items:center }}
 .btn {{ display:inline-flex; align-items:center; gap:9px; height:48px; padding:0 24px; border-radius:24px; font-weight:600; font-size:15px; text-decoration:none; transition:transform .25s, border-color .2s }}
 .btn.pri {{ background:var(--text); color:var(--bg) }} .btn.pri:hover {{ background:#fff; transform:translateY(-2px) }}
 .btn.sec {{ border:1.5px solid #3A3835 }} .btn.sec:hover {{ border-color:var(--text) }}
-a.repo-zip {{ display:inline-flex; align-items:center; height:48px; padding:0 24px; border-radius:24px; background:var(--a1); color:#0A0A0A; font:700 14px 'JetBrains Mono',monospace; text-decoration:none }}
+a.repo-zip {{ display:inline-flex; align-items:center; height:48px; padding:0 22px; border-radius:24px; background:var(--a1); color:#0A0A0A; font:700 13.5px 'JetBrains Mono',monospace; text-decoration:none; transition:transform .2s }}
+a.repo-zip:hover {{ transform:translateY(-2px) }}
+a.repo-zip.afterglow-zip {{ background:var(--raise2); color:var(--text); border:1.5px solid var(--a1) }}
 .meta {{ display:flex; gap:8px; flex-wrap:wrap; margin-top:26px }}
 
 .deck {{ position:absolute; z-index:1; width:min(96vh,62vw); aspect-ratio:1; right:calc(min(96vh,62vw) * -.34); top:50%; transform:translateY(-50%) }}
@@ -323,12 +436,17 @@ a.repo-zip {{ display:inline-flex; align-items:center; height:48px; padding:0 24
 .hint {{ position:absolute; z-index:3; right:var(--pad); bottom:28px; color:var(--dim); font:500 11px 'JetBrains Mono',monospace; text-transform:uppercase; text-align:right }}
 @media (max-width:960px){{ .deck{{opacity:.25}} }}
 
-section {{ padding:86px var(--pad); position:relative }}
-.sh {{ display:flex; align-items:center; gap:18px; margin-bottom:34px }}
-.sh h2 {{ font-size:clamp(34px,4.5vw,60px); font-weight:800; letter-spacing:-.045em; line-height:.95 }}
+section {{ padding:82px var(--pad); position:relative }}
+.sh {{ display:flex; align-items:center; gap:18px; margin-bottom:32px }}
+.sh h2 {{ font-size:clamp(32px,4.2vw,56px); font-weight:800; letter-spacing:-.045em; line-height:.95 }}
 .sh .rule {{ flex:1; height:1px; background:var(--line) }}
 .reveal {{ opacity:0; transform:translateY(24px); transition:opacity .7s, transform .7s }}
 .reveal.in {{ opacity:1; transform:none }}
+
+.duo-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:20px }}
+.duo-box {{ background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:18px }}
+.duo-box strong {{ display:block; font-size:1rem; margin-bottom:6px; color:var(--text) }}
+.duo-box p {{ color:var(--muted); font-size:.9rem }}
 
 .accents {{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:24px }}
 .sw {{ width:36px; height:36px; border-radius:50%; border:0; cursor:pointer; outline:2px solid transparent; outline-offset:4px; transition:transform .2s }}
@@ -344,18 +462,40 @@ section {{ padding:86px var(--pad); position:relative }}
 .thumb[aria-pressed=true] img {{ outline-color:var(--a1) }}
 .thumb span {{ display:block; margin-top:8px; font:500 11px 'JetBrains Mono',monospace; text-transform:uppercase }}
 
+.bundles {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:20px }}
+.bbtn {{ text-align:left; background:var(--raise); border:1px solid var(--line); border-radius:12px; padding:12px 14px; color:var(--text); cursor:pointer; transition:border-color .2s, background .2s }}
+.bbtn strong {{ display:block; font-size:.9rem; margin-bottom:3px }}
+.bbtn span {{ display:block; font-size:.78rem; color:var(--muted); line-height:1.35 }}
+.bbtn.on {{ border-color:var(--a1); background:#1d1917 }}
+
 .filter-bar {{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:22px }}
 .fbtn {{ background:var(--raise); color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font:600 13px 'Inter Tight',sans-serif; cursor:pointer }}
 .fbtn.on {{ background:var(--a1); color:#0A0A0A; border-color:var(--a1) }}
 .search-in {{ margin-left:auto; min-width:220px; background:var(--raise); border:1px solid var(--line); color:var(--text); border-radius:999px; padding:9px 16px; font-size:14px }}
 
 .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px }}
-.addon-card {{ background:var(--raise); border:1px solid var(--line); border-radius:16px; padding:20px; transition:border-color .2s, transform .2s }}
+.addon-card {{ background:var(--raise); border:1px solid var(--line); border-radius:16px; padding:20px; transition:border-color .2s, transform .2s, opacity .2s; cursor:pointer; display:flex; flex-direction:column }}
 .addon-card:hover {{ border-color:var(--a1); transform:translateY(-2px) }}
+.addon-card.afterglow-card {{ border-color:rgba(255,106,61,.55); background:linear-gradient(145deg,#1b1614,#141413) }}
+.addon-card.dim {{ opacity:.28 }}
+.addon-card.hi {{ border-color:var(--a1); box-shadow:0 0 0 1px var(--a1) }}
 .addon-top {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px }}
 .addon-card h3 {{ font-size:1.1rem; font-weight:800; margin-bottom:4px }}
 .mono-id {{ font:500 12px 'JetBrains Mono',monospace; color:var(--dim); margin-bottom:8px }}
-.addon-desc {{ color:var(--muted); font-size:0.93rem }}
+.addon-desc {{ color:var(--muted); font-size:0.92rem; flex:1 }}
+.card-foot {{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid var(--line); font:500 11.5px 'JetBrains Mono',monospace; color:var(--dim) }}
+
+.modal-bg {{ position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.78); display:none; align-items:center; justify-content:center; padding:20px }}
+.modal-bg.open {{ display:flex }}
+.modal {{ width:min(680px,100%); max-height:90vh; overflow-y:auto; background:#141413; border:1px solid #2E2C29; border-radius:18px; padding:28px; position:relative; box-shadow:0 30px 100px rgba(0,0,0,.7) }}
+.modal-bar {{ width:120px; height:4px; background:var(--a1); border-radius:2px; margin-bottom:18px }}
+.modal-close {{ position:absolute; right:18px; top:18px; background:var(--raise2); border:0; color:var(--text); border-radius:999px; padding:7px 14px; font:600 12px 'JetBrains Mono',monospace; cursor:pointer }}
+.modal h3 {{ font-size:1.65rem; font-weight:800; margin-bottom:6px }}
+.modal p {{ color:#CFCBC4; font-size:.95rem; margin-top:10px }}
+.modal .kv {{ display:grid; grid-template-columns:110px 1fr; gap:6px 12px; margin-top:16px; font:500 12px 'JetBrains Mono',monospace; color:var(--muted) }}
+.modal .kv b {{ color:var(--text) }}
+.modal .news-box {{ margin-top:16px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:.86rem; color:var(--muted) }}
+.modal .mctas {{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px }}
 
 .tools-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:24px }}
 .panel {{ background:var(--raise); border:1px solid var(--line); border-radius:18px; padding:24px }}
@@ -384,22 +524,22 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
 <div class="grain" aria-hidden="true"></div>
 <nav id="nav">
   <a class="word" href="#top">kodi toolbox<i>.</i></a>
-  <div class="links"><a href="#screens">Screens</a><a href="#addons">Add-ons (10)</a><a href="#tools">Live Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
+  <div class="links"><a href="#afterglow">Afterglow Duo</a><a href="#screens">Screens</a><a href="#addons">Add-ons ({utility_count})</a><a href="#tools">Live Tools</a><a href="#install">Install</a><a href="#faq">FAQ</a></div>
   <a class="gh" href="{html.escape(source_url)}">GitHub</a>
 </nav>
 
 <header class="hero" id="top">
   <div class="hero-copy">
-    <div class="kicker">Kodi 19–22 · Pure Python 3 · Afterglow Ready</div>
+    <div class="kicker">Kodi 19–22 · v{html.escape(repo_version)} · Afterglow Repo Included</div>
     <h1>kodi toolbox<i>.</i></h1>
     <p class="lead">{html.escape(config.get("description", ""))}</p>
     <div class="ctas">
       <a class="repo-zip" href="{html.escape(repo_zip)}">{html.escape(repo_zip)}</a>
-      <a class="btn pri" href="#install">Install Guide</a>
-      <a class="btn sec" href="#tools">Live Config Tools</a>
+      <a class="repo-zip afterglow-zip" href="{html.escape(afterglow_zip)}">{html.escape(afterglow_zip)}</a>
+      <a class="btn sec" href="#install">Install Guide</a>
     </div>
     <div class="meta">
-      <span class="tag">MIT</span><span class="tag dark">10 Add-ons</span><span class="tag dark">LibreELEC · Pi</span><span class="tag dark">Shield · Fire TV</span><span class="tag dark">Zero pip deps</span>
+      <span class="tag">MIT</span><span class="tag dark">{utility_count} Add-ons</span><span class="tag dark">+ Afterglow Repo</span><span class="tag dark">SHA-256 Verified</span><span class="tag dark">Zero pip deps</span>
     </div>
   </div>
   <div class="deck" aria-hidden="true">
@@ -408,8 +548,29 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
   <div class="hint">Drag or spin the reel</div>
 </header>
 
+<section id="afterglow" class="reveal">
+  <div class="sh"><span class="tag">01</span><h2>Afterglow Skin + Toolbox Duo</h2><div class="rule"></div></div>
+  <div class="panel">
+    <p style="color:#CFCBC4;max-width:780px">Install the official <strong>Afterglow Repository</strong> (<code>repository.afterglow</code>) right alongside <strong>Kodi Toolbox</strong> using whichever method fits your TV or box—no second File Manager source required.</p>
+    <div class="duo-grid">
+      <div class="duo-box">
+        <strong>Method 1 · Same File Manager Source</strong>
+        <p>Add <code>{html.escape(canonical_base)}/</code> once. Both <code>{html.escape(repo_zip)}</code> and <code>{html.escape(afterglow_zip)}</code> appear side-by-side inside Kodi → Install from zip file.</p>
+      </div>
+      <div class="duo-box">
+        <strong>Method 2 · Inside Kodi Toolbox Repo</strong>
+        <p>Open <strong>Install from repository → {html.escape(repo_name)} → Add-on repository → Afterglow Repository</strong> to pull the official upstream repository.</p>
+      </div>
+      <div class="duo-box">
+        <strong>Method 3 · 1-Click Toolbox Hub Wizard</strong>
+        <p>Launch <strong>Kodi Toolbox Hub</strong> (<code>script.koditoolbox</code>) to install <code>repository.afterglow</code>, install <code>skin.afterglow</code>, and optionally switch your active skin in one screen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="screens" class="reveal">
-  <div class="sh"><span class="tag">01</span><h2>TV Screens &amp; Moods</h2><div class="rule"></div></div>
+  <div class="sh"><span class="tag">02</span><h2>TV Screens &amp; Moods</h2><div class="rule"></div></div>
   <div class="accents">
     <button class="sw" style="background:#FF6A3D" aria-pressed="true" onclick="setAccent('#FF6A3D','Ember',this)" aria-label="Ember"></button>
     <button class="sw" style="background:#5B8CFF" aria-pressed="false" onclick="setAccent('#5B8CFF','Signal',this)" aria-label="Signal"></button>
@@ -419,13 +580,13 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
     <span class="accent-name" id="accent-name">Ember</span>
   </div>
   <div class="stage" id="stage">
-    <img src="screens/screen-hub.svg" alt="Afterglow Add-on Hub with Kodi Toolbox" class="on">
+    <img src="screens/screen-hub.svg" alt="Kodi Toolbox Hub and Afterglow Installer" class="on">
     <img src="screens/screen-spotlight.svg" alt="What to Watch custom WindowXMLDialog Spotlight Card">
     <img src="screens/screen-tuner.svg" alt="Network and Cache Tuner benchmark HUD">
     <img src="screens/screen-browser.svg" alt="Fast In-Kodi Web and Video Browser">
   </div>
   <div class="thumbs">
-    <button class="thumb" aria-pressed="true" onclick="showScreen(0,this)"><img src="screens/screen-hub.svg" alt=""><span>01 · Add-on Hub</span></button>
+    <button class="thumb" aria-pressed="true" onclick="showScreen(0,this)"><img src="screens/screen-hub.svg" alt=""><span>01 · Toolbox Hub</span></button>
     <button class="thumb" aria-pressed="false" onclick="showScreen(1,this)"><img src="screens/screen-spotlight.svg" alt=""><span>02 · Spotlight Card</span></button>
     <button class="thumb" aria-pressed="false" onclick="showScreen(2,this)"><img src="screens/screen-tuner.svg" alt=""><span>03 · Cache Tuner</span></button>
     <button class="thumb" aria-pressed="false" onclick="showScreen(3,this)"><img src="screens/screen-browser.svg" alt=""><span>04 · Web Browser</span></button>
@@ -433,11 +594,16 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
 </section>
 
 <section id="addons" class="reveal">
-  <div class="sh"><span class="tag">02</span><h2>The Ten Add-ons</h2><div class="rule"></div></div>
+  <div class="sh"><span class="tag">03</span><h2>{utility_count} Add-ons &amp; Afterglow Repo</h2><div class="rule"></div></div>
+  <div class="bundles" id="bundle-bar">
+{bundle_block}
+  </div>
   <div class="filter-bar">
-    <button class="fbtn on" onclick="filterAddons('all',this)">All (10)</button>
-    <button class="fbtn" onclick="filterAddons('playback',this)">Playback &amp; TV</button>
-    <button class="fbtn" onclick="filterAddons('maintenance',this)">Backup &amp; Maintenance</button>
+    <button class="fbtn on" onclick="filterAddons('all',this)">All ({len(showcase_addons)})</button>
+    <button class="fbtn" onclick="filterAddons('hub',this)">Hub</button>
+    <button class="fbtn" onclick="filterAddons('afterglow',this)">Afterglow</button>
+    <button class="fbtn" onclick="filterAddons('playback',this)">Playback &amp; Subs</button>
+    <button class="fbtn" onclick="filterAddons('maintenance',this)">Backup &amp; Doctor</button>
     <button class="fbtn" onclick="filterAddons('remote',this)">Smart Home &amp; Remotes</button>
     <button class="fbtn" onclick="filterAddons('media',this)">Open Media &amp; Web</button>
     <input class="search-in" type="search" id="addon-q" placeholder="Filter add-ons..." oninput="filterAddons(curCat)">
@@ -448,7 +614,7 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
 </section>
 
 <section id="tools" class="reveal">
-  <div class="sh"><span class="tag">03</span><h2>Live Kodi Config Tools</h2><div class="rule"></div></div>
+  <div class="sh"><span class="tag">04</span><h2>Live Kodi Config Tools</h2><div class="rule"></div></div>
   <div class="tools-grid">
     <div class="panel">
       <h3>Kodi Cache &amp; Buffer Calculator</h3>
@@ -474,9 +640,9 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
       <h3>Remote Keymap XML Builder</h3>
       <div class="checks">
         <label><input type="checkbox" id="km-back" checked onchange="updateKeymap()"> Fullscreen Back / Backspace → Stop Video</label>
-        <label><input type="checkbox" id="km-red" checked onchange="updateKeymap()"> Red / F1 → Launch What to Watch</label>
-        <label><input type="checkbox" id="km-green" checked onchange="updateKeymap()"> Green / F2 → Cycle Subtitles</label>
-        <label><input type="checkbox" id="km-yellow" checked onchange="updateKeymap()"> Yellow / F3 → Cycle Audio Language</label>
+        <label><input type="checkbox" id="km-hub" checked onchange="updateKeymap()"> Red / F1 → Launch Kodi Toolbox Hub</label>
+        <label><input type="checkbox" id="km-red" checked onchange="updateKeymap()"> Yellow (Global) / F2 → Launch What to Watch</label>
+        <label><input type="checkbox" id="km-subsync" checked onchange="updateKeymap()"> Green / F3 → Launch Subtitle Sync</label>
         <label><input type="checkbox" id="km-blue" checked onchange="updateKeymap()"> Blue / F4 → Seek +85s (Skip Intro)</label>
       </div>
       <pre><button class="copy" onclick="copyPre('km-out',this)">Copy</button><code id="km-out"></code></pre>
@@ -485,7 +651,7 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
 </section>
 
 <section id="install" class="reveal">
-  <div class="sh"><span class="tag">04</span><h2>Install in 60 Seconds</h2><div class="rule"></div></div>
+  <div class="sh"><span class="tag">05</span><h2>Install in 60 Seconds</h2><div class="rule"></div></div>
   <div class="panel">
     <div class="source-box">
       <code id="source-url">{html.escape(canonical_base)}/</code>
@@ -494,30 +660,57 @@ footer {{ padding:50px var(--pad); border-top:1px solid var(--line); display:fle
     <ol class="steps">
       <li><span>Open Kodi → <strong>Settings → File Manager → Add source</strong> and enter <code>{html.escape(canonical_base)}/</code>.</span></li>
       <li><span>Name the source <code>Kodi Toolbox</code>, then open <strong>Add-ons → Install from zip file</strong> (in <a href="https://github.com/BMKoscak/afterglow">Afterglow</a>: <strong>Home → Add-ons → Install from zip</strong>).</span></li>
-      <li><span>Pick <code>Kodi Toolbox</code> and install <code>{html.escape(repo_zip)}</code>, then open <strong>Install from repository → {html.escape(repo_name)}</strong>.</span></li>
+      <li><span>Pick <code>Kodi Toolbox</code> and install <code>{html.escape(repo_zip)}</code> (and optionally <code>{html.escape(afterglow_zip)}</code> from the exact same list!).</span></li>
+      <li><span>Open <strong>Install from repository → {html.escape(repo_name)}</strong> and install <strong>Kodi Toolbox Hub</strong> or any individual add-on.</span></li>
     </ol>
   </div>
 </section>
 
 <section id="faq" class="reveal">
-  <div class="sh"><span class="tag">05</span><h2>FAQ</h2><div class="rule"></div></div>
+  <div class="sh"><span class="tag">06</span><h2>FAQ</h2><div class="rule"></div></div>
   <div class="panel">
-    <details open><summary>Does this work on LibreELEC, Raspberry Pi, Fire TV, and Nvidia Shield?</summary><p>Yes. All 10 add-ons use pure Python 3 stdlib and built-in Kodi modules—zero pip dependencies or external binaries.</p></details>
-    <details><summary>How does it pair with the Afterglow skin?</summary><p>Every package ships 256×256 Late Show icons, 1280×720 fanart backdrops for Afterglow's Add-on Hub, a custom WindowXMLDialog Spotlight card in What to Watch, Poster/Hero metadata in Public Feeds, and 1-click Afterglow Theme &amp; Keymap snapshots in Quick Backup.</p></details>
-    <details><summary>How does Storage &amp; Thumbnail Cleaner keep Textures13.db safe?</summary><p>It opens Textures13.db in SQLite read-only mode (?mode=ro) so Windows and LibreELEC never hit file locks, previews byte savings first, and leaves active kodi.log files untouched.</p></details>
-    <details><summary>Can I use Smart Home Webhooks without exposing Kodi to the internet?</summary><p>Yes. Outbound webhooks go straight over your LAN to Home Assistant or Node-RED, and the optional LAN Phone Remote runs solely on your local Wi-Fi with optional PIN/token protection.</p></details>
+    <details open><summary>Can I install the Afterglow Repository directly from here?</summary><p>Yes! You get three options: pick {html.escape(afterglow_zip)} from the same Kodi File Manager source, install it from inside Kodi Toolbox Repository → Add-on repository, or use the 1-click Afterglow Setup wizard inside Kodi Toolbox Hub.</p></details>
+    <details><summary>Does this work on LibreELEC, Raspberry Pi, Fire TV, and Nvidia Shield?</summary><p>Yes. All {utility_count} add-ons use pure Python 3 stdlib and built-in Kodi modules—zero pip dependencies or external binaries.</p></details>
+    <details><summary>How does Library &amp; Artwork Doctor avoid wiping my library if my NAS sleeps?</summary><p>It checks missing file ratios per SMB/NFS/mount share prefix first. If a share passes the offline threshold (default 50%), it blocks VideoLibrary.Clean and warns you to reconnect your NAS.</p></details>
+    <details><summary>What does Subtitle Sync &amp; SRT Cleaner repair?</summary><p>It shifts timing offsets, rescales 23.976/24/25 fps drift, converts WebVTT/CP1250/ISO-8859-2 (fixing č/ć/ž/š/đ mojibake) to clean UTF-8, removes ad/watermark cues, and saves automatic .bak backups.</p></details>
   </div>
 </section>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-bar"></div>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+    <h3 id="m-title"></h3>
+    <p class="mono-id" id="m-id"></p>
+    <p id="m-desc"></p>
+    <div class="kv">
+      <b>Version</b><span id="m-ver"></span>
+      <b>Category</b><span id="m-cat"></span>
+      <b>License</b><span id="m-lic"></span>
+      <b>Archive</b><span id="m-size"></span>
+      <b>SHA-256</b><span id="m-sha" style="word-break:break-all"></span>
+    </div>
+    <div class="news-box" id="m-news"></div>
+    <div class="mctas">
+      <a class="btn pri" id="m-zip" href="https://thebenn.me/kodi-toolbox/">Download Zip</a>
+      <a class="btn sec" id="m-src" href="{html.escape(source_url)}">Source Code</a>
+    </div>
+  </div>
+</div>
 
 <footer>
   <span class="word" style="font-size:20px;color:var(--text)">kodi toolbox<i>.</i></span>
   <span>MIT License · v{html.escape(repo_version)}</span>
+  <a href="{html.escape(canonical_base)}/catalog.json">catalog.json</a>
   <a href="{html.escape(source_url)}">GitHub</a>
   <a href="https://github.com/BMKoscak/afterglow">Afterglow Skin</a>
   <a href="{html.escape(source_url)}/releases/latest">Releases</a>
 </footer>
 
 <script>
+const ADDON_META = {json.dumps(modal_data)};
+const BUNDLES = {json.dumps({b["key"]: b["addons"] for b in BUNDLE_PROFILES_META})};
+
 const nav = document.getElementById('nav');
 window.addEventListener('scroll', () => nav.classList.toggle('solid', window.scrollY > 30));
 
@@ -544,6 +737,24 @@ function showScreen(idx, btn) {{
   document.querySelectorAll('.thumb').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
 }}
 
+var activeBundle = null;
+function applyBundle(key, btn) {{
+  if (activeBundle === key) {{
+    activeBundle = null;
+    document.querySelectorAll('.bbtn').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('#addon-grid .addon-card').forEach(c => c.classList.remove('dim', 'hi'));
+    return;
+  }}
+  activeBundle = key;
+  document.querySelectorAll('.bbtn').forEach(b => b.classList.toggle('on', b === btn));
+  var allow = BUNDLES[key] || [];
+  document.querySelectorAll('#addon-grid .addon-card').forEach(c => {{
+    var hit = allow.indexOf(c.dataset.id) !== -1;
+    c.classList.toggle('hi', hit);
+    c.classList.toggle('dim', !hit);
+  }});
+}}
+
 var curCat = 'all';
 function filterAddons(cat, btn) {{
   curCat = cat;
@@ -555,6 +766,25 @@ function filterAddons(cat, btn) {{
     card.style.display = (okCat && okQ) ? '' : 'none';
   }});
 }}
+
+function openModal(id) {{
+  var m = ADDON_META[id];
+  if (!m) return;
+  document.getElementById('m-title').textContent = m.name;
+  document.getElementById('m-id').textContent = m.id + ' · by ' + (m.provider || 'BMKoscak');
+  document.getElementById('m-desc').textContent = m.description;
+  document.getElementById('m-ver').textContent = 'v' + m.version;
+  document.getElementById('m-cat').textContent = m.provides.toUpperCase() + ' (' + m.category + ')';
+  document.getElementById('m-lic').textContent = m.license;
+  document.getElementById('m-size').textContent = m.size_kb + ' KB';
+  document.getElementById('m-sha').textContent = m.sha256 || 'n/a';
+  document.getElementById('m-news').textContent = m.news ? ('Release notes: ' + m.news) : 'Official upstream companion package.';
+  document.getElementById('m-zip').href = m.zip_url;
+  document.getElementById('m-src').href = m.source;
+  document.getElementById('modal-bg').classList.add('open');
+}}
+function closeModal() {{ document.getElementById('modal-bg').classList.remove('open'); }}
+document.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeModal(); }});
 
 function updateCacheCalc() {{
   var ver = document.getElementById('calc-ver').value;
@@ -583,13 +813,15 @@ function updateCacheCalc() {{
 
 function updateKeymap() {{
   var lines = ['<keymap>'];
-  if (document.getElementById('km-red').checked) {{
-    lines.push('  <global><remote><red>RunScript(script.whattowatch)</red></remote><keyboard><f1>RunScript(script.whattowatch)</f1></keyboard></global>');
+  var gR = [], gK = [];
+  if (document.getElementById('km-hub').checked) {{ gR.push('<red>RunScript(script.koditoolbox)</red>'); gK.push('<f1>RunScript(script.koditoolbox)</f1>'); }}
+  if (document.getElementById('km-red').checked) {{ gR.push('<yellow>RunScript(script.whattowatch)</yellow>'); gK.push('<f2>RunScript(script.whattowatch)</f2>'); }}
+  if (gR.length) {{
+    lines.push('  <global><remote>' + gR.join('') + '</remote><keyboard>' + gK.join('') + '</keyboard></global>');
   }}
   var fsR = [], fsK = [];
   if (document.getElementById('km-back').checked) {{ fsR.push('<back>Stop</back>'); fsK.push('<backspace>Stop</backspace>'); }}
-  if (document.getElementById('km-green').checked) {{ fsR.push('<green>NextSubtitle</green>'); fsK.push('<f2>NextSubtitle</f2>'); }}
-  if (document.getElementById('km-yellow').checked) {{ fsR.push('<yellow>AudioNextLanguage</yellow>'); fsK.push('<f3>AudioNextLanguage</f3>'); }}
+  if (document.getElementById('km-subsync').checked) {{ fsR.push('<green>RunScript(script.subtitlesync)</green>'); fsK.push('<f3>RunScript(script.subtitlesync)</f3>'); }}
   if (document.getElementById('km-blue').checked) {{ fsR.push('<blue>Seek(85)</blue>'); fsK.push('<f4>Seek(85)</f4>'); }}
   if (fsR.length) {{
     lines.push('  <FullscreenVideo>');
@@ -646,11 +878,13 @@ def render_llms_txt(config: dict, base_url: str, addons_meta: list) -> str:
         f"> {config.get('description', '')}",
         "",
         f"- Repository URL (Kodi File Manager): {clean}/",
-        f"- Repository Zip: {clean}/{config['repo_id']}-{config['repo_version']}.zip",
+        f"- Kodi Toolbox Repo Zip: {clean}/{config['repo_id']}-{config['repo_version']}.zip",
+        f"- Afterglow Repo Zip (same source!): {clean}/repository.afterglow-1.0.0.zip",
+        f"- Machine-Readable Catalog API: {clean}/catalog.json",
         f"- Addons Manifest: {clean}/zips/addons.xml",
         f"- GitHub Source: {config.get('source_url', 'https://github.com/BMKoscak/kodi-toolbox')}",
         "",
-        "## Included Add-ons",
+        "## Included Add-ons & Companion Repository",
     ]
     for m in addons_meta:
         if m["id"] != config["repo_id"]:
@@ -678,6 +912,7 @@ def build_repository(
         f.write("")
 
     addons_meta = []
+    root_repo_zips = []
     for entry in sorted(os.listdir(addons_dir)):
         addon_dir = os.path.join(addons_dir, entry)
         if not os.path.isdir(addon_dir):
@@ -686,10 +921,19 @@ def build_repository(
         if not os.path.isfile(addon_xml):
             continue
         meta = parse_addon_metadata(addon_dir)
-        addons_meta.append(meta)
 
         target_dir = os.path.join(zips_root, meta["id"])
         zip_path = package_addon_zip(addon_dir, meta["id"], meta["version"], target_dir)
+        zip_name = os.path.basename(zip_path)
+        zip_sha = _sha256_file(zip_path)
+        zip_size = os.path.getsize(zip_path)
+        meta["zip_name"] = zip_name
+        meta["zip_sha256"] = zip_sha
+        meta["zip_size"] = zip_size
+
+        sha_path = zip_path + ".sha256"
+        with open(sha_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"{zip_sha}  {zip_name}\n")
 
         shutil.copy2(meta["xml_path"], os.path.join(target_dir, "addon.xml"))
         for asset in ("icon.png", "fanart.png"):
@@ -697,8 +941,20 @@ def build_repository(
             if os.path.isfile(asset_src):
                 shutil.copy2(asset_src, os.path.join(target_dir, asset))
 
-        if meta["id"] == config["repo_id"]:
-            shutil.copy2(zip_path, os.path.join(dist_dir, os.path.basename(zip_path)))
+        if meta["id"].startswith("repository."):
+            shutil.copy2(zip_path, os.path.join(dist_dir, zip_name))
+            shutil.copy2(sha_path, os.path.join(dist_dir, zip_name + ".sha256"))
+            root_repo_zips.append(
+                {
+                    "id": meta["id"],
+                    "version": meta["version"],
+                    "filename": zip_name,
+                    "url": f"{resolved_url}/{zip_name}",
+                    "sha256": zip_sha,
+                    "size_bytes": zip_size,
+                }
+            )
+        addons_meta.append(meta)
 
     addons_root = ET.Element("addons")
     for meta in addons_meta:
@@ -716,6 +972,42 @@ def build_repository(
     md5_path = os.path.join(zips_root, "addons.xml.md5")
     with open(md5_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(md5_hex)
+
+    catalog = {
+        "repo_id": config["repo_id"],
+        "repo_name": config["repo_name"],
+        "repo_version": config["repo_version"],
+        "base_url": resolved_url,
+        "built_at": datetime.date.today().isoformat(),
+        "addons_xml_url": f"{resolved_url}/zips/addons.xml",
+        "addons_xml_md5": md5_hex,
+        "package_count": len(addons_meta),
+        "repositories": root_repo_zips,
+        "bundles": BUNDLE_PROFILES_META,
+        "packages": [
+            {
+                "id": m["id"],
+                "name": m["name"],
+                "version": m["version"],
+                "provider": m["provider"],
+                "category": m["category"],
+                "provides": m["provides"],
+                "license": m.get("license") or "MIT",
+                "summary": m["summary"],
+                "description": m.get("description") or m["summary"],
+                "news": m.get("news") or "",
+                "zip_name": m["zip_name"],
+                "zip_url": f"{resolved_url}/zips/{m['id']}/{m['zip_name']}",
+                "zip_sha256": m["zip_sha256"],
+                "zip_size_bytes": m["zip_size"],
+            }
+            for m in addons_meta
+        ],
+    }
+    catalog_path = os.path.join(dist_dir, "catalog.json")
+    with open(catalog_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(catalog, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
     with open(os.path.join(dist_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(render_index_html(config, resolved_url, addons_meta))

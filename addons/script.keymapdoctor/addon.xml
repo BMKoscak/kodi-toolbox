@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.keymapdoctor" name="Remote Keymap Studio &amp; Log Doctor" version="2.0.0" provider-name="BMKoscak">
+<addon id="script.keymapdoctor" name="Remote Keymap Studio &amp; Log Doctor" version="3.0.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -13,7 +13,7 @@
     <license>MIT</license>
     <website>https://thebenn.me/kodi-toolbox/</website>
     <source>https://github.com/BMKoscak/kodi-toolbox</source>
-    <news>2.0.0: Initial release with Remote Keymap Studio, live Action(reloadkeymaps), and credential-redacting Kodi Log Doctor.</news>
+    <news>3.0.0: Added Afterglow + Toolbox Master Remote preset launching Hub, What to Watch &amp; Subtitle Sync. 2.0.0: Initial release with Remote Keymap Studio, live Action(reloadkeymaps), and credential-redacting Kodi Log Doctor.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

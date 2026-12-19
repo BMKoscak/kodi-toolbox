@@ -1,0 +1,67 @@
+# Kodi Media Center language file
+# Addon Name: Subtitle Sync & SRT Cleaner
+# Addon id: script.subtitlesync
+msgid ""
+msgstr ""
+"Project-Id-Version: script.subtitlesync\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_GB\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30000"
+msgid "Subtitle Sync & SRT Cleaner"
+msgstr ""
+
+msgctxt "#30001"
+msgid "General"
+msgstr ""
+
+msgctxt "#30002"
+msgid "Subtitle Processing"
+msgstr ""
+
+msgctxt "#30003"
+msgid "Keep original .bak backup before modifying a subtitle"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Remove watermark and website spam cues when cleaning"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Remove [SDH] and (sound effect) cues when cleaning"
+msgstr ""
+
+msgctxt "#30006"
+msgid "Fallback legacy encoding (e.g. cp1250, cp1252, iso-8859-2)"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Shift Subtitle Timing (±0.5s, ±1.0s, ±2.5s, or Custom ms)"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Fix Progressive FPS Drift (23.976 ↔ 24 ↔ 25 fps)"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Fix Encoding to UTF-8 (Repair č/ć/ž/š/đ Mojibake)"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Clean Watermarks, Ads & Optional SDH Tags"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Restore Original Subtitle from .bak Backup"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Subtitle updated"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Subtitle restored from backup"
+msgstr ""

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" aria-label="Subtitle Sync &amp;amp; Cleaner">
+  <defs>
+    <radialGradient id="cg" cx="85%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#FF6A3D" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#141413" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="560" height="250" rx="18" fill="#141413" stroke="#2B2927" stroke-width="1.5"/>
+  <rect width="560" height="250" rx="18" fill="url(#cg)"/>
+  <rect x="28" y="0" width="76" height="4" rx="2" fill="#FF6A3D"/>
+  <rect x="28" y="22" width="144" height="24" rx="12" fill="#1F1E1C" stroke="#33312E" stroke-width="1"/>
+  <circle cx="44" cy="34" r="4" fill="#FF6A3D"/>
+  <text x="56" y="38.5" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#F2F0EC">SUBTITLE TOOLS</text>
+  <text x="28" y="74" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#F2F0EC">Subtitle Sync &amp;amp; Cleaner</text>
+  <text x="28" y="96" font-family="'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#A6A29B">Timing Shift · FPS Drift · CP1250→UTF-8 · .bak</text>
+  
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
+        <rect x="44" y="134" width="112" height="32" rx="16" fill="#FF6A3D"/>
+        <text x="100" y="154" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#0A0A0A">±1000 ms</text>
+        <rect x="166" y="134" width="166" height="32" rx="16" fill="#242321"/>
+        <text x="249" y="154" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#F2F0EC">23.976 ↔ 25 FPS</text>
+        <rect x="342" y="134" width="174" height="32" rx="16" fill="#242321"/>
+        <text x="429" y="154" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#A6A29B">CP1250 → UTF-8</text>
+        <text x="44" y="198" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#A6A29B">Strips watermark ads &amp; optional [SDH] · Keeps .bak copy</text>
+        
+</svg>

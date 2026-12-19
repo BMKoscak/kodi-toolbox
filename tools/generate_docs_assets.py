@@ -22,9 +22,9 @@ FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, mo
 
 SECTION_HEADERS = [
     ("h-why.svg", "01", "Why Kodi Toolbox"),
-    ("h-addons.svg", "02", "The Ten Add-ons"),
+    ("h-addons.svg", "02", "The Thirteen Add-ons + Afterglow Repo"),
     ("h-screens.svg", "03", "Screens & Live Tools"),
-    ("h-afterglow.svg", "04", "Tailored for Afterglow"),
+    ("h-afterglow.svg", "04", "Afterglow Skin & Repo Included"),
     ("h-install.svg", "05", "Install in 60 Seconds"),
     ("h-reference.svg", "06", "Add-on Deep Dive"),
     ("h-build.svg", "07", "Architecture & Linter"),
@@ -97,14 +97,14 @@ def build_banner_svg() -> str:
     </g>
 
     <g transform="translate(72 52)">
-      <path d="M0 0 H368 V11 A6 6 0 0 0 368 23 V34 H0 V23 A6 6 0 0 0 0 11 Z" fill="#1A1918" stroke="#2D2B28" stroke-width="1"/>
+      <path d="M0 0 H456 V11 A6 6 0 0 0 456 23 V34 H0 V23 A6 6 0 0 0 0 11 Z" fill="#1A1918" stroke="#2D2B28" stroke-width="1"/>
       <circle cx="20" cy="17" r="4.5" fill="#FF6A3D"/>
-      <text x="34" y="21.5" font-family="{FONT_MONO}" font-size="12.5" font-weight="600" fill="#F2F0EC" letter-spacing="1.2">KODI 19-22 · 10 ADD-ONS · V2.0.0</text>
+      <text x="34" y="21.5" font-family="{FONT_MONO}" font-size="12.5" font-weight="600" fill="#F2F0EC" letter-spacing="1.1">KODI 19-22 · 13 ADD-ONS + AFTERGLOW REPO · V3.0.0</text>
     </g>
 
     <text x="72" y="188" font-family="{FONT_SANS}" font-size="78" font-weight="800" fill="#F2F0EC" letter-spacing="-2.5">kodi toolbox<tspan class="dot" fill="#FF6A3D">.</tspan></text>
-    <text x="74" y="238" font-family="{FONT_SANS}" font-size="23" font-weight="500" fill="#A6A29B">Ten fast, zero-bloat add-ons for Kodi, LibreELEC &amp; Afterglow.</text>
-    <text x="74" y="272" font-family="{FONT_SANS}" font-size="15.5" font-weight="400" fill="#7F7B74">Randomizer · Backup · Audio/Sub · Intro Skipper · Smart Home · Keymap Doctor · Cache Tuner · Cleaner · Feeds · Browser</text>
+    <text x="74" y="238" font-family="{FONT_SANS}" font-size="23" font-weight="500" fill="#A6A29B">13 zero-bloat Kodi add-ons + 1-click Afterglow Repository setup.</text>
+    <text x="74" y="272" font-family="{FONT_SANS}" font-size="15" font-weight="400" fill="#7F7B74">Hub · Afterglow Repo · Library Doctor · Subtitle Sync · Randomizer · Backup · Audio/Sub · Skipper · Bridge · Keymaps · Cache · Cleaner · Feeds · Browser</text>
 
     <text x="74" y="388" font-family="{FONT_MONO}" font-size="13.5" fill="#A6A29B">SOURCE URL  <tspan fill="#FF6A3D">https://thebenn.me/kodi-toolbox/</tspan>  ·  PURE PYTHON 3 STDLIB</text>
   </g>
@@ -326,6 +326,68 @@ def build_cards() -> dict:
         ''',
     )
 
+    cards["koditoolbox.svg"] = _card_shell(
+        "CONTROL CENTER",
+        "Kodi Toolbox Hub",
+        "Afterglow Installer · 5 Bundles · Launcher · Health",
+        f'''
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
+        <rect x="44" y="132" width="156" height="32" rx="10" fill="#FF6A3D"/>
+        <text x="122" y="152" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" font-weight="700" fill="#0A0A0A">Install Afterglow</text>
+        <rect x="210" y="132" width="148" height="32" rx="10" fill="#242321"/>
+        <text x="284" y="152" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" fill="#F2F0EC">Bundle Profiles</text>
+        <rect x="368" y="132" width="148" height="32" rx="10" fill="#242321"/>
+        <text x="442" y="152" text-anchor="middle" font-family="{FONT_SANS}" font-size="11.5" fill="#A6A29B">Health Report</text>
+        <text x="44" y="196" font-family="{FONT_MONO}" font-size="11.5" fill="#A6A29B">WindowXMLDialog · 13 Add-ons · repository.afterglow Ready</text>
+        ''',
+    )
+
+    cards["afterglow-repo.svg"] = _card_shell(
+        "BUNDLED REPO",
+        "Afterglow Repository",
+        "Official repository.afterglow v1.0.0 (GPL-3.0)",
+        f'''
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#FF6A3D" stroke-opacity="0.55"/>
+        <text x="46" y="148" font-family="{FONT_SANS}" font-size="16" font-weight="700" fill="#F2F0EC">skin.afterglow  ·  screensaver  ·  sounds  ·  icons</text>
+        <text x="46" y="172" font-family="{FONT_MONO}" font-size="11.5" fill="#FF6A3D">Nexus 20.x &amp; Omega 21+ Multi-Dir Upstream</text>
+        <text x="46" y="198" font-family="{FONT_MONO}" font-size="11" fill="#A6A29B">Install via File Manager, Repo Browser, or Toolbox Hub</text>
+        ''',
+    )
+
+    cards["librarydoctor.svg"] = _card_shell(
+        "NAS-SAFE GUARD",
+        "Library &amp; Artwork Doctor",
+        "Offline Share Guard · Duplicates · Poster Check",
+        f'''
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
+        <rect x="44" y="132" width="150" height="74" rx="10" fill="#242321" stroke="#FF6A3D" stroke-opacity="0.6"/>
+        <text x="58" y="158" font-family="{FONT_MONO}" font-size="11" fill="#FF6A3D">SHARE GUARD</text>
+        <text x="58" y="182" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="#F2F0EC">Clean Blocked</text>
+        <rect x="206" y="132" width="150" height="74" rx="10" fill="#242321"/>
+        <text x="220" y="158" font-family="{FONT_MONO}" font-size="11" fill="#A6A29B">DUPLICATES</text>
+        <text x="220" y="182" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="#F2F0EC">IMDB / SxxExx</text>
+        <rect x="368" y="132" width="148" height="74" rx="10" fill="#242321"/>
+        <text x="382" y="158" font-family="{FONT_MONO}" font-size="11" fill="#A6A29B">POSTER WALL</text>
+        <text x="382" y="182" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="#F2F0EC">Art Audit</text>
+        ''',
+    )
+
+    cards["subtitlesync.svg"] = _card_shell(
+        "SUBTITLE TOOLS",
+        "Subtitle Sync &amp; Cleaner",
+        "Timing Shift · FPS Drift · CP1250→UTF-8 · .bak",
+        f'''
+        <rect x="28" y="116" width="504" height="108" rx="12" fill="#1A1918" stroke="#2E2C29"/>
+        <rect x="44" y="134" width="112" height="32" rx="16" fill="#FF6A3D"/>
+        <text x="100" y="154" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" font-weight="700" fill="#0A0A0A">±1000 ms</text>
+        <rect x="166" y="134" width="166" height="32" rx="16" fill="#242321"/>
+        <text x="249" y="154" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" fill="#F2F0EC">23.976 ↔ 25 FPS</text>
+        <rect x="342" y="134" width="174" height="32" rx="16" fill="#242321"/>
+        <text x="429" y="154" text-anchor="middle" font-family="{FONT_MONO}" font-size="11.5" fill="#A6A29B">CP1250 → UTF-8</text>
+        <text x="44" y="198" font-family="{FONT_MONO}" font-size="11.5" fill="#A6A29B">Strips watermark ads &amp; optional [SDH] · Keeps .bak copy</text>
+        ''',
+    )
+
     return cards
 
 
@@ -353,15 +415,15 @@ def _tv_frame(topbar_title: str, topbar_sub: str, inner_svg: str) -> str:
 def build_tv_screens() -> dict:
     screens = {}
 
-    # 1. Afterglow Add-on Hub
+    # 1. Kodi Toolbox Hub & Afterglow Installer
     hub_tiles = ""
     tile_names = [
-        ("What to Watch", "v2.0.0", True),
-        ("Quick Backup", "v2.0.0", False),
-        ("Auto Audio/Sub", "v2.0.0", False),
-        ("Intro Skipper", "v2.0.0", False),
-        ("Webhook Bridge", "v2.0.0", False),
-        ("Keymap Doctor", "v2.0.0", False),
+        ("Toolbox Hub", "v3.0.0", True),
+        ("Afterglow Repo", "v1.0.0", False),
+        ("Library Doctor", "v3.0.0", False),
+        ("Subtitle Sync", "v3.0.0", False),
+        ("What to Watch", "v3.0.0", False),
+        ("Quick Backup", "v3.0.0", False),
     ]
     for idx, (lbl, ver, focused) in enumerate(tile_names):
         x = 64 + idx * 194
@@ -377,18 +439,18 @@ def build_tv_screens() -> dict:
         <text x="{x}" y="612" font-family="{FONT_MONO}" font-size="12" fill="#7F7B74">{ver}</text>
         '''
     screens["screen-hub.svg"] = _tv_frame(
-        "Add-ons",
-        "Afterglow Add-on Hub · Kodi Toolbox Repository v2.0.0",
+        "Kodi Toolbox Hub",
+        "Afterglow Installer · 13 Add-ons · Kodi Toolbox Repository v3.0.0",
         f'''
         <circle cx="70" cy="146" r="6" fill="#FF6A3D"/>
-        <text x="88" y="151" font-family="{FONT_MONO}" font-size="13" fill="#A6A29B">PROGRAM ADD-ON  ·  KODI TOOLBOX</text>
-        <text x="64" y="210" font-family="{FONT_SANS}" font-size="48" font-weight="800" fill="#F2F0EC">What to Watch Randomizer</text>
-        <text x="64" y="244" font-family="{FONT_MONO}" font-size="14" fill="#7F7B74">BMKoscak · v2.0.0 · Custom WindowXMLDialog Spotlight</text>
-        <text x="64" y="282" font-family="{FONT_SANS}" font-size="17" fill="#CFCBC4">Spin an unwatched movie, spoiler-free next episode, Double Feature, or PVR channel.</text>
-        <rect x="64" y="316" width="144" height="36" rx="14" fill="#FF6A3D"/>
-        <text x="136" y="339" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" font-weight="700" fill="#0A0A0A">Install from zip</text>
-        <rect x="220" y="316" width="144" height="36" rx="14" fill="#1C1B1A"/>
-        <text x="292" y="339" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" fill="#F2F0EC">Get more add-ons</text>
+        <text x="88" y="151" font-family="{FONT_MONO}" font-size="13" fill="#A6A29B">CONTROL CENTER  ·  KODI TOOLBOX V3.0.0</text>
+        <text x="64" y="210" font-family="{FONT_SANS}" font-size="48" font-weight="800" fill="#F2F0EC">Kodi Toolbox Hub &amp; Afterglow</text>
+        <text x="64" y="244" font-family="{FONT_MONO}" font-size="14" fill="#7F7B74">BMKoscak · v3.0.0 · 1-Click Afterglow Repository + Skin Setup</text>
+        <text x="64" y="282" font-family="{FONT_SANS}" font-size="17" fill="#CFCBC4">Install repository.afterglow, deploy 5 curated bundles, or inspect system health in one view.</text>
+        <rect x="64" y="316" width="188" height="36" rx="14" fill="#FF6A3D"/>
+        <text x="158" y="339" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" font-weight="700" fill="#0A0A0A">Install Afterglow Repo</text>
+        <rect x="264" y="316" width="164" height="36" rx="14" fill="#1C1B1A"/>
+        <text x="346" y="339" text-anchor="middle" font-family="{FONT_SANS}" font-size="13" fill="#F2F0EC">Curated Bundles (5)</text>
         {hub_tiles}
         ''',
     )

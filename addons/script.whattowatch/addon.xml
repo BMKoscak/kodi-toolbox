@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.whattowatch" name="What to Watch Randomizer" version="2.0.0" provider-name="BMKoscak">
+<addon id="script.whattowatch" name="What to Watch Randomizer" version="3.0.0" provider-name="BMKoscak">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -13,7 +13,7 @@
     <license>MIT</license>
     <website>https://thebenn.me/kodi-toolbox/</website>
     <source>https://github.com/BMKoscak/kodi-toolbox</source>
-    <news>2.0.0: Added custom Late Show WindowXMLDialog Spotlight Card with real library poster art, Exclude Title button, and en_gb strings.po.</news>
+    <news>3.0.0: Integrated with Kodi Toolbox Hub bundles and Afterglow Master Remote preset. 2.0.0: Added custom Late Show WindowXMLDialog Spotlight Card with real library poster art, Exclude Title button, and en_gb strings.po.</news>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.png</fanart>

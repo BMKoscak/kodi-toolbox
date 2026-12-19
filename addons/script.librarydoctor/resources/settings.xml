@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<settings version="1">
+  <section id="script.librarydoctor">
+    <category id="general" label="30001">
+      <group id="1" label="30002">
+        <setting id="offline_share_threshold_pct" type="integer" label="30003">
+          <level>0</level>
+          <default>50</default>
+          <constraints>
+            <minimum>20</minimum>
+            <maximum>100</maximum>
+            <step>5</step>
+          </constraints>
+          <control type="slider" format="percentage"/>
+        </setting>
+        <setting id="check_episodes" type="boolean" label="30004">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="export_report" type="boolean" label="30005">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>
